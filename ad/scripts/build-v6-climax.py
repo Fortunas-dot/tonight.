@@ -131,9 +131,9 @@ def end(t):
 def frame(t):
     if t < PEAK: return build(t)
     if t < AFTER_END: return peak_and_after(t)
-    if t < S2: return screen(t, AD / 'screens/04-boundaries-new.png', S1, S2, 0.2, 0.62)
-    if t < S3: return screen(t, AD / 'screens/03-discover-lotte.png', S2, S3, 0.15, 0.55)
-    if t < END: return screen(t, APP / 'store/screenshots/iphone-6.9/06-guides.png', S3, END, 0.0, 0.5)
+    if t < S2: return screen(t, AD / 'screens/tight/04-boundaries-new.png', S1, S2, 0.2, 0.62)
+    if t < S3: return screen(t, AD / 'screens/tight/03-discover-lotte.png', S2, S3, 0.15, 0.55)
+    if t < END: return screen(t, AD / 'screens/tight/06-guides.png', S3, END, 0.0, 0.5)
     return end(t)
 
 pic = WORK / 'picture.mp4'

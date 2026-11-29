@@ -12,7 +12,11 @@ ignored by git (see `.gitignore`); the scripts and this README are not.
 | `tonight-ad-v4-uup.mp4` | ~27 s "u up?": a cringe chat from other apps (hey / wyd / u up? / unsolicited photo / unmatched), a flood of messages, silence, then "say what you want before you match" → boundaries → Lotte → logo. Drawn frame by frame in Python, no Flow clips | `python scripts/build-v4-uup.py` |
 | `tonight-ad-v5-body.mp4` | ~32 s "What the body can do": a pink glow that breathes, synthesised breathing + heartbeat speeding up with one word per breath, a deadpan body documentary (600+ muscles, 2 m² of skin, "a fraction explored"), then What you're into, Guides and the logo. No Flow clips | `python scripts/build-v5-body.py` |
 | `tonight-ad-v6-climax.mp4` | ~28 s "Come together": breathing only (no other effects) and a glow that build to a climax (21 breaths, words slow → YES.), white flash + rings + a long sighing breath; no word "sex" (Meta), "…wow.", then What you're into, Lotte, Guides and the logo. No Flow clips | `python scripts/build-v6-climax.py` |
-| `tonight-ad-v7-split.mp4` | ~30 s "Two phones, one night": split screen, Lotte (top) and Daan (bottom) as realistic Flow clips, timestamps 21:04 → 22:03, Discover + What you're into, then the bar door and drinks. Clips in `clips-v7/` (01 lotte-home, 02 daan-home done; 03 lotte-typing, 04 daan-leaves, 05 bar-door, 06 bar-inside still to make — missing ones show as placeholders). Reference photos: `flow-upload/lotte-*.jpg`, `daan-*.jpg`; prompts are in the script's docstring/README history | `python scripts/build-v7-split.py` |
+| `tonight-ad-v7-split.mp4` | ~28 s "Two phones, one night": split screen, Lotte (top) and Daan (bottom) as realistic Flow clips (Veo 3.1 Lite, refs `flow-upload/lotte-night.jpg`, `daan-home.jpg`, `daan-night.jpg`; Veo Lite takes max 3 refs), timestamps 21:04 → 22:03, Discover + What you're into, then the bar door and the glasses. All 6 clips in `clips-v7/`. Clip 3: Flow put Daan beside her, so only her side is used (x_range); clip 6: only the glasses close-up (the masks became blindfolds) | `python scripts/build-v7-split.py` |
+| `tonight-ad-v8-art.mp4` | ~48 s "The Art of Love": the masked crew drawn in Egyptian wall painting, Greek vase, Roman fresco, Indian miniature and Japanese woodblock style (Nano Banana stills, free; 4 animated with Veo), museum-label captions, then "…it was an art" → a grey swipe → the crew in a museum today → app → "make it an art again." Soft piano synthesised in the script. Script + facts: `scripts/script-v8-art.md`; art in `art-v8/` (the Veo museum clip and the start of the Rome clip are not used: artefacts) | `python scripts/build-v8-art.py` |
+| `tonight-ad-v9-history.mp4` | ~58 s "A Short History of the Bedroom": the clearer follow-up to v8. Big gold title first, then five numbered chapters of masked lovers (Egypt papyrus, Greek drinking cup, Roman bed with ARS AMATORIA, Indian terrace bed, Japanese kimono), one plain fact each; "for four thousand years, pleasure was an art" → grey phone: "Today? We swipe. We type hey… wyd… u up? And nobody says what they actually want." with the bubbles popping up on the words, plus pings → Tonight → "say what you want in bed… before you match." All stills (Nano Banana, free) with slow zooms. Script + facts: `scripts/script-v9-history.md`; art in `art-v9/` | `python scripts/build-v9-history.py` |
+| `tonight-ad-v10-pleasure.mp4` | ~65 s "A Short History of Pleasure": the pleasure/hedonism version (v9 felt too romantic). Hook: "In 186 BC, the Roman Senate banned a party. It had gotten… too wild." Chapters: Roman bacchanal, Pompeii bedroom fresco ("their favourite positions on the walls"), Athens symposium, Kama Sutra ("sixty-four ways to make love"), Japanese pillow pictures; then hey / wyd / u up?; then What you're into (threesomes, kink) and "bring back the party." Not for paid Meta ads. Script + facts: `scripts/script-v10-pleasure.md`; art in `art-v10/` | `python scripts/build-v10-pleasure.py` |
+| `tonight-ad-v11-lessons.mp4` | ~68 s "The Art of It": six lessons from history about lovemaking as a craft (1 the kiss · Kama Sutra, 2 slow down · China's art of the bedchamber, 3 seduction · Ovid, 4 variety · Pompeii, 5 inspiration · Japanese pillow books), then "we skip every lesson: hey / wyd / u up?", then lesson 6 = the app (say what you want, Guides: positions, foreplay) and "master the art." Music: a synthesised slow downtempo beat (76 bpm; `MUSIC_STYLE` in the script switches back to the soft piano). Not for paid Meta ads. Script + facts: `scripts/script-v11-lessons.md`; art in `art-v11/` | `python scripts/build-v11-lessons.py` |
 
 `scripts/build-v1-simple.mjs` is the first, plain cut (paths are outdated; kept for reference).
 
@@ -69,3 +73,20 @@ ignored by git (see `.gitignore`); the scripts and this README are not.
 | Split still of Lotte and Daan at 21:04 → "Free tonight. Keeping it casual." (frames from `clips-v7/`) | `5-split-*` |
 
 No word "sex" anywhere (Meta). Every image says casual dating: in the headline or list, and under the logo ("casual dating · on the App Store", STORE_LINE in the script).
+
+## Tight screenshots (`screens/tight/`)
+
+The App Store screenshots have a big empty band between the store subtitle and the phone, and an empty top
+inside the phone (the notch area). In a 9:16 video that reads as black space, so every video and image ad uses
+tightened copies: `python scripts/tighten-screens.py` makes `screens/tight/<name>.png` (all 7 store screenshots
+plus `03-discover-lotte` and `04-boundaries-new`) and `tight.json` (where the phone now starts).
+Re-run it after changing any screenshot, then rebuild the videos. Knobs at the top of the script:
+`GAP_AFTER_SUB` (space under the subtitle), `GAP_BEFORE_APP` (space above the app content).
+
+## In-app first-open film
+
+`APP_CUT=1 python scripts/build-v11-lessons.py` builds `../assets/intro-film.mp4`: the v11 film without the
+"casual dating · on the App Store" line, smaller (crf 28, ~9 MB). The app plays it once, the first time it's
+opened, right after the opening animation (`src/screens/IntroFilm.js`, flag `tonight.introFilmSeen` in
+AsyncStorage), with Skip always visible. It uses `expo-video`, a native module: it only works in a new native
+build, not via an OTA update. Rebuild the file after changing the v11 film, then make a new build.

@@ -137,7 +137,7 @@ def uup_slide2(W, H):
     y = headline(d, 'Tonight asks first.', m, top, W - 2 * m, 110)
     d.text((m, y + 14), 'Casual dating on your terms: one night, regular FWB\nor open to more. Plus your yes / maybe / no.',
            font=INTER(34, '500Medium'), fill=MUTED, spacing=12)
-    ph = store_phone(AD / 'screens/04-boundaries-new.png')
+    ph = store_phone(AD / 'screens/tight/04-boundaries-new.png', top_frac=0.222)
     ph_top = int(y + 150); ph_h = int(H - ph_top - (bot + 110))
     ph = ph.resize((int(ph.width * ph_h / ph.height), ph_h), Image.LANCZOS)
     paste_fade(im, ph, (W - ph.width) / 2, ph_top, fade_bottom=120)
@@ -154,7 +154,7 @@ def ymn(W, H):
     y += 20
     y = headline(d, 'Casual dating.\nYour terms first.', m, y, W - 2 * m, 96 if H > 1100 else 80)
     if False:   # phone left out: it only showed as a cut-off sliver
-        ph = store_phone(AD / 'screens/04-boundaries-new.png', top_frac=0.43)
+        ph = store_phone(AD / 'screens/tight/04-boundaries-new.png', top_frac=0.43)
         ph_w = 560 if H < 1500 else 700
         ph = ph.resize((ph_w, int(ph.height * ph_w / ph.width)), Image.LANCZOS)
         ph_y = int(max(y + 30, H - bot - 120 - min(ph.height, int(H * 0.5))))

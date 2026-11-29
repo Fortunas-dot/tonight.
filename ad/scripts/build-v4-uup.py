@@ -208,8 +208,8 @@ def frame(t):
     if t < FLOOD_START: return chat_frame(t)
     if t < BLACK_START: return flood_frame(t)
     if t < BOUND: return turn_frame(t)
-    if t < DISC: return screen_frame(t, AD / 'screens/04-boundaries-new.png', BOUND, DISC - BOUND, 0.0, 0.5, 'yes. maybe. no.')
-    if t < END: return screen_frame(t, AD / 'screens/03-discover-lotte.png', DISC, END - DISC, 0.15, 0.6, 'matched on what you both want.')
+    if t < DISC: return screen_frame(t, AD / 'screens/tight/04-boundaries-new.png', BOUND, DISC - BOUND, 0.0, 0.5, 'yes. maybe. no.')
+    if t < END: return screen_frame(t, AD / 'screens/tight/03-discover-lotte.png', DISC, END - DISC, 0.15, 0.6, 'matched on what you both want.')
     return end_frame(t)
 
 # ---- picture: raw frames piped into ffmpeg, grain + slight vignette on top

@@ -32,12 +32,14 @@ def label_png(name, lines, y, size=30, box=True):
 YEL, PINK, INK = (255, 231, 163), (255, 127, 181), (244, 239, 234)
 GRADE = 'eq=contrast=1.05:saturation=0.95,vignette=PI/5,noise=alls=7:allf=t+u'
 
-def clip_or_placeholder(name, ss, dur, w, h, crop_y=0.3):
-    """A clip scaled to fill w x h (crop_y picks which part of the tall clip stays), or a placeholder."""
+def clip_or_placeholder(name, ss, dur, w, h, crop_y=0.3, x_range=None):
+    """A clip scaled to fill w x h (crop_y picks which part of the tall clip stays), or a placeholder.
+    x_range=(x0, width) first keeps only that horizontal slice of the 720-wide clip (to cut someone out)."""
     src = CL / f'{name}.mp4'
     if src.exists():
+        pre = f'crop={x_range[1]}:ih:{x_range[0]}:0,' if x_range else ''
         return ['-ss', str(ss), '-t', str(dur), '-i', str(src)], \
-               f'scale={w}:-2,crop={w}:{h}:0:(ih-{h})*{crop_y},fps={FPS},{GRADE}'
+               f'{pre}scale={w}:-2,crop={w}:{h}:0:(ih-{h})*{crop_y},fps={FPS},{GRADE}'
     ph = WORK / f'ph-{name}-{w}x{h}.png'
     im = Image.new('RGB', (w, h), (22, 18, 26)); d = ImageDraw.Draw(im)
     d.text((w / 2, h / 2), f'[{name}]\ncoming after the credit refill', font=MONO(24), fill=(150, 140, 155), anchor='mm', align='center')
@@ -60,8 +62,8 @@ def split(name, top, bottom, dur, top_lbl, bot_lbl):
          f'[s][2:v]overlay[s2];[s2][3:v]overlay[v]'
     render(name, [*ti, *bi, '-i', str(lt), '-i', str(lb)], fc, dur)
 
-def full(name, clip, ss, dur, lines, crop_y=0.5):
-    i, f = clip_or_placeholder(clip, ss, dur, W, H, crop_y)
+def full(name, clip, ss, dur, lines, crop_y=0.5, x_range=None):
+    i, f = clip_or_placeholder(clip, ss, dur, W, H, crop_y, x_range)
     lbl = label_png(f'{name}-lbl', lines, int(H * 0.84), 30)
     render(name, [*i, '-i', str(lbl)], f'[0:v]{f}[c];[c][1:v]overlay[v]', dur)
 
@@ -87,13 +89,13 @@ split('home', clip_or_placeholder('01-lotte-home', 0.0, 4.2, W, 640, 0.25),
 split('home2', clip_or_placeholder('01-lotte-home', 4.2, 3.4, W, 640, 0.25),
       clip_or_placeholder('02-daan-home', 4.2, 3.4, W, 640, 0.42), 3.4,
       ('21:06 · drinks first. no pressure.', YEL), ('21:06 · same.', YEL))
-screen('discover', AD / 'screens/03-discover-lotte.png', 3.0, 0.2, 0.62, [("21:09 · here tonight · 2 km away", YEL)])
-screen('after', AD / 'screens/04-boundaries-new.png', 2.6, 0.25, 0.6, [("21:10 · it's mutual.", YEL)])
-split('leave', clip_or_placeholder('03-lotte-typing', 0.5, 3.6, W, 640, 0.3),
+screen('discover', AD / 'screens/tight/03-discover-lotte.png', 3.0, 0.2, 0.62, [("21:09 · here tonight · 2 km away", YEL)])
+screen('after', AD / 'screens/tight/04-boundaries-new.png', 2.6, 0.25, 0.6, [("21:10 · it's mutual.", YEL)])
+split('leave', clip_or_placeholder('03-lotte-typing', 0.5, 3.6, W, 640, 0.22, x_range=(300, 420)),  # Flow put Daan beside her: keep only her side
       clip_or_placeholder('04-daan-leaves', 0.5, 3.6, W, 640, 0.35), 3.6,
       ('21:12 · "café de wolf, 22:00?"', YEL), ('21:12 · "see you there."', YEL))
-full('door', '05-bar-door', 0.0, 5.0, [('21:58', YEL)], 0.45)
-full('inside', '06-bar-inside', 0.5, 4.0, [('22:03', YEL)], 0.5)
+full('door', '05-bar-door', 1.0, 5.5, [('21:58', YEL)], 0.45)
+full('inside', '06-bar-inside', 0.0, 1.9, [('22:03', YEL)], 1.0, x_range=(100, 520))   # only the glasses close-up: later the masks look like blindfolds
 end('end', 3.8)
 
 # ---------------- join, music bed + the clips' own room sound

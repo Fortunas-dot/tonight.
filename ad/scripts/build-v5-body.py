@@ -129,8 +129,8 @@ def frame(t):
     if t < B2: return fact(t, '', 'muscles', B1, B2, count_to=600)
     if t < B3: return fact(t, '2 m²', 'of skin. your largest organ.', B2, B3)
     if t < C1: return fact(t, 'a fraction', 'explored.', B3, C1, shrink=True)
-    if t < C2: return screen(t, AD / 'screens/04-boundaries-new.png', C1, C2, 0.2, 0.62)
-    if t < END: return screen(t, APP / 'store/screenshots/iphone-6.9/06-guides.png', C2, END, 0.0, 0.5)
+    if t < C2: return screen(t, AD / 'screens/tight/04-boundaries-new.png', C1, C2, 0.2, 0.62)
+    if t < END: return screen(t, AD / 'screens/tight/06-guides.png', C2, END, 0.0, 0.5)
     return end(t)
 
 pic = WORK / 'picture.mp4'

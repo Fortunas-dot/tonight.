@@ -10,7 +10,7 @@ import ffmpeg from 'ffmpeg-static';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CLIPS = path.join(ROOT, 'clips');
-const SCREENS = path.resolve(ROOT, '..', 'store', 'screenshots', 'iphone-6.9');
+const SCREENS = path.join(ROOT, 'screens', 'tight');   // tightened store screenshots (scripts/tighten-screens.py)
 const WORK = path.join(ROOT, 'parts-v3');
 const VO = path.join(ROOT, 'vo-v3-clear');
 const ICON = path.resolve(ROOT, '..', 'assets', 'icon.png');
@@ -45,10 +45,10 @@ const groups = [
   { vo: 1, sub: ['members only.', 'every face verified live.'],
     segs: [c('02-phone', 0.3, 1.8), flash(), screen('01-main.png', 3.4, 0.0, 0.5), c('03-dancers', 2.6, 3.4, 'shift'), c('02-phone', 4.0, 5.5)] },
   { vo: 2, sub: ['free tonight? go live', "and see who's out. right now."],
-    segs: [c('05-city', 0.0, 1.4), screen(path.join(ROOT, 'screens', '03-discover-lotte.png'), 3.2, 0.1, 0.6), c('03-dancers', 0.2, 1.4)] },
+    segs: [c('05-city', 0.0, 1.4), screen(path.join(SCREENS, '03-discover-lotte.png'), 3.2, 0.1, 0.6), c('03-dancers', 0.2, 1.4)] },
   { vo: 3, sub: ['you set your boundaries first.', 'matched only with people who want the same.'],
-    segs: [screen(path.join(ROOT, 'screens', '04-boundaries-new.png'), 2.3, 0.0, 0.45), card(['YES.'], 0.75), card(['MAYBE.'], 0.75), card(['NO.'], 0.9),
-      screen(path.join(ROOT, 'screens', '04-boundaries-new.png'), 2.2, 0.45, 0.62), c('08-mask-grid', 0.5, 2.0)] },
+    segs: [screen(path.join(SCREENS, '04-boundaries-new.png'), 2.3, 0.0, 0.45), card(['YES.'], 0.75), card(['MAYBE.'], 0.75), card(['NO.'], 0.9),
+      screen(path.join(SCREENS, '04-boundaries-new.png'), 2.2, 0.45, 0.62), c('08-mask-grid', 0.5, 2.0)] },
   { vo: 4, sub: ['wear a mask.', 'your bare face never leaves your phone.'],
     segs: [c('04-disco-ball', 0.0, 1.4, 'bw'), screen('02-masks.png', 2.9, 0.05, 0.55)] },
   { vo: 5, sub: ['private photos stay blurred', 'until you both say yes'],

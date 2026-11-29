@@ -10,7 +10,11 @@
     "build:body": "python scripts/build-v5-body.py",
     "build:climax": "python scripts/build-v6-climax.py",
     "build:split": "python scripts/build-v7-split.py",
-    "build:images": "python scripts/build-images.py"
+    "build:images": "python scripts/build-images.py",
+    "build:art": "python scripts/build-v8-art.py",
+    "build:history": "python scripts/build-v9-history.py",
+    "build:pleasure": "python scripts/build-v10-pleasure.py",
+    "build:lessons": "python scripts/build-v11-lessons.py"
   },
   "dependencies": { "ffmpeg-static": "^5.2.0", "ffprobe-static": "^3.1.0" }
 }
