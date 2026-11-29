@@ -28,7 +28,17 @@ export const TURN_ON_GROUPS = [
 
 // Kinks have their own list (profile details, "Kinks"); "None" says you keep it vanilla and clears the rest.
 export const KINKS_NONE = 'None, I keep it vanilla';
-export const KINKS = ['Role play', 'Dom / sub', 'Spanking', 'Light bondage', 'Blindfolds', 'Hair pulling', 'Toys', 'Praise', 'Sensation play', 'Being watched', 'Latex & leather', 'Feet', KINKS_NONE];
+// In order: power, restraint, sensation, roles, body, watching and sharing. Left out on purpose: breath play
+// (dangerous) and anything with age play or non-consent themes.
+export const KINKS = [
+  'Dominant', 'Submissive', 'Switch', 'Praise', 'Degradation', 'Orgasm control', 'Edging',
+  'Light bondage', 'Rope & shibari', 'Cuffs & restraints', 'Collars & leashes', 'Blindfolds',
+  'Spanking', 'Impact play', 'Hair pulling', 'Biting & scratching', 'Sensation play', 'Wax play', 'Toys',
+  'Role play', 'Uniforms & costumes', 'Pet play',
+  'Anal play', 'Pegging', 'Feet', 'Latex & leather',
+  'Being watched', 'Watching', 'Swinging', 'Hotwife / cuckold',
+  KINKS_NONE,
+];
 
 export const TURN_ONS = TURN_ON_GROUPS.flatMap((g) => g.items);
 
