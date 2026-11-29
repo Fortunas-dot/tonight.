@@ -2,6 +2,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File } from 'expo-file-system';
 import { supabase } from './lib/supabase';
+import { KINKS_NONE } from './data';
+
+// Turn-ons that moved to Kinks in Nov 2026 (see saveProfileNow).
+const LEGACY_KINKS = ['Role play', 'Hair pulling', 'Blindfolds', 'Light bondage', 'Toys'];
+
 
 const BUCKET = 'photos';
 const URL_TTL = 60 * 60 * 24; // signed photo links last a day
@@ -327,6 +332,12 @@ async function saveProfileNow(profile, onboarded) {
     // "Go live tonight" is your choice (Discover top bar); it ends by itself.
     live_until: onboarded && profile.liveUntil && Date.parse(profile.liveUntil) > Date.now() ? profile.liveUntil : null,
   };
+  // Turn-ons that are kinks moved to their own list (details.kinks, Nov 2026); a phone with the old list moves them.
+  const legacyKinks = row.turn_ons.filter((t) => LEGACY_KINKS.includes(t));
+  if (legacyKinks.length) {
+    row.turn_ons = row.turn_ons.filter((t) => !LEGACY_KINKS.includes(t));
+    row.details = { ...row.details, kinks: [...new Set([...(row.details.kinks || []).filter((k) => k !== KINKS_NONE), ...legacyKinks])] };
+  }
   // Only ever switched on: going through sign-up again (or a sign-in mid-way) must never turn a member's profile
   // back into an unfinished one, which locked members out (Nov 2026). A new row starts unfinished by default.
   if (onboarded) row.onboarded = true;

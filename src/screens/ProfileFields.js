@@ -337,6 +337,100 @@ export function ProfileFields({ bio, setBio, prompt = '', setPrompt, country, se
 }
 
 
+/* ---------- Height: typed exactly, in cm or feet and inches ---------- */
+
+// Feet and inches where people measure that way (US, Liberia, Myanmar), cm everywhere else.
+const usesFeet = () => {
+  try {
+    return /[-_](US|LR|MM)$/.test(Intl.DateTimeFormat().resolvedOptions().locale || '');
+  } catch {
+    return false;
+  }
+};
+// Saved as "183 cm", or "5′11″ · 180 cm" so people who think in cm can read it too.
+const heightText = (unit, cm, ft, inch) => {
+  if (unit === 'cm') return `${cm} cm`;
+  const total = Math.round((ft * 12 + inch) * 2.54);
+  return `${ft}′${inch}″ · ${total} cm`;
+};
+function parseHeight(v) {
+  const m = /^(\d)′(\d{1,2})″/.exec(v || '');
+  if (m) return { unit: 'ft', ft: m[1], inch: m[2], cm: '' };
+  const c = /^(\d{3}) cm$/.exec(v || '');
+  if (c) return { unit: 'cm', cm: c[1], ft: '', inch: '' };
+  return { unit: usesFeet() ? 'ft' : 'cm', cm: '', ft: '', inch: '' };
+}
+
+function HeightInput({ value, onChange }) {
+  const start = parseHeight(value);
+  const [unit, setUnit] = useState(start.unit);
+  const [cm, setCm] = useState(start.cm);
+  const [ft, setFt] = useState(start.ft);
+  const [inch, setInch] = useState(start.inch);
+  const digits = (t) => t.replace(/[^0-9]/g, '');
+  const cmOk = Number(cm) >= 120 && Number(cm) <= 230;
+  const ftOk = Number(ft) >= 4 && Number(ft) <= 7 && inch !== '' && Number(inch) <= 11;
+  const ok = unit === 'cm' ? cmOk : ftOk;
+  const save = () => {
+    if (!ok) return;
+    success();
+    onChange(heightText(unit, Number(cm), Number(ft), Number(inch)));
+  };
+  return (
+    <View style={{ paddingLeft: 46, paddingBottom: 12, gap: 10 }}>
+      <View style={styles.unitRow}>
+        {[
+          ['cm', 'cm'],
+          ['ft', 'ft · in'],
+        ].map(([u, label]) => (
+          <Pressable
+            key={u}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: unit === u }}
+            onPress={() => {
+              tap();
+              setUnit(u);
+            }}
+            style={[styles.unitBtn, unit === u && styles.unitBtnOn]}
+          >
+            <T v="small" c={unit === u ? C.ink : C.muted} style={{ fontFamily: unit === u ? F.semi : F.medium }}>
+              {label}
+            </T>
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {unit === 'cm' ? (
+          <>
+            <TextInput value={cm} onChangeText={(t) => setCm(digits(t).slice(0, 3))} placeholder="178" placeholderTextColor={C.faint} keyboardType="number-pad" maxLength={3} accessibilityLabel="Height in centimetres" style={styles.heightBox} />
+            <T c={C.muted}>cm</T>
+          </>
+        ) : (
+          <>
+            <TextInput value={ft} onChangeText={(t) => setFt(digits(t).slice(0, 1))} placeholder="5" placeholderTextColor={C.faint} keyboardType="number-pad" maxLength={1} accessibilityLabel="Height, feet" style={[styles.heightBox, { width: 56 }]} />
+            <T c={C.muted}>ft</T>
+            <TextInput value={inch} onChangeText={(t) => setInch(digits(t).slice(0, 2))} placeholder="10" placeholderTextColor={C.faint} keyboardType="number-pad" maxLength={2} accessibilityLabel="Height, inches" style={[styles.heightBox, { width: 64 }]} />
+            <T c={C.muted}>in</T>
+          </>
+        )}
+        <View style={{ flex: 1 }} />
+        <Pressable accessibilityRole="button" disabled={!ok} onPress={save} style={[styles.heightSave, !ok && { opacity: 0.4 }]}>
+          <T v="small" c="#FFFFFF" style={{ fontFamily: F.semi }}>
+            Save
+          </T>
+        </Pressable>
+      </View>
+      {value ? (
+        <Pressable accessibilityRole="button" onPress={() => (tap(), onChange(undefined))} hitSlop={6}>
+          <T v="small" c={C.faint}>
+            Remove height
+          </T>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 /* ---------- Details (icon rows with tap-to-pick chips) ---------- */
 
 export function DetailsSection({ details, setDetails }) {
@@ -346,7 +440,9 @@ export function DetailsSection({ details, setDetails }) {
     tap();
     if (d.multi) {
       const cur = details[d.key] || [];
-      setDetails({ ...details, [d.key]: cur.includes(o) ? cur.filter((x) => x !== o) : [...cur, o] });
+      // A "none" answer (Kinks: vanilla) stands alone: picking it clears the rest, picking anything else clears it.
+      const next = cur.includes(o) ? cur.filter((x) => x !== o) : d.none && o === d.none ? [o] : [...cur.filter((x) => x !== d.none), o];
+      setDetails({ ...details, [d.key]: next });
     } else {
       setDetails({ ...details, [d.key]: details[d.key] === o ? undefined : o });
       setOpen(null);
@@ -379,8 +475,17 @@ export function DetailsSection({ details, setDetails }) {
                 </T>
                 <Icon name={isOpen ? 'up' : 'down'} size={14} color={C.muted} stroke={2.2} />
               </Pressable>
-              {isOpen ? (
+              {isOpen && d.input === 'height' ? (
+                <HeightInput
+                  value={v}
+                  onChange={(h) => {
+                    setDetails({ ...details, height: h });
+                    setOpen(null);
+                  }}
+                />
+              ) : isOpen ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 12, paddingLeft: 46 }}>
+
                   {d.options.map((o) => {
                     const on = d.multi ? (v || []).includes(o) : v === o;
                     return (
@@ -706,6 +811,11 @@ export function EditProfile({ profile, setProfile, onBack }) {
 }
 
 const styles = StyleSheet.create({
+  unitRow: { flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 12, borderWidth: 1, borderColor: C.line2, padding: 3, gap: 3 },
+  unitBtn: { paddingHorizontal: 14, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  unitBtnOn: { backgroundColor: C.pinkBg },
+  heightBox: { width: 84, height: 44, borderRadius: 12, borderWidth: 1, borderColor: C.line2, backgroundColor: C.bg, color: C.ink, fontFamily: F.semi, fontSize: 18, textAlign: 'center' },
+  heightSave: { height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: C.pink, alignItems: 'center', justifyContent: 'center' },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
   box: { flexDirection: 'row', alignItems: 'center', minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: '#2A242C', backgroundColor: C.surf3, paddingHorizontal: 14 },
   boxMulti: { alignItems: 'flex-start', paddingTop: 14, paddingBottom: 30 },

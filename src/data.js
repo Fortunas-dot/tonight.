@@ -20,11 +20,15 @@ export const BOUNDARIES = ['Meet for a drink first', 'Host at my place', 'Go to 
 export const MAX_TURN_ONS = 8;
 
 export const TURN_ON_GROUPS = [
-  { title: 'The vibe', items: ['Confidence', 'Humour', 'Eye contact', 'Good scent', 'Nice hands', 'A deep voice', 'Tattoos', 'Well dressed'] },
-  { title: 'The build-up', items: ['Slow build-up', 'Flirty texting', 'Dirty talk', 'Kissing', 'Teasing', 'Dancing close', 'Lingerie', 'Role play'] },
-  { title: 'In the moment', items: ['Taking charge', 'Being led', 'Being spoiled', 'Massage', 'Hair pulling', 'Blindfolds', 'Light bondage', 'Toys'] },
-  { title: 'Setting', items: ['Candles & music', 'Shower together', 'Morning after', 'Hotel nights', 'Spontaneous', 'All night long'] },
+  { title: 'What draws me in', items: ['Confidence', 'Humour', 'Eye contact', 'Good scent', 'Nice hands', 'A deep voice', 'Tattoos', 'Well dressed'] },
+  { title: 'The build-up', items: ['Flirty texting', 'Slow build-up', 'Teasing', 'Kissing', 'Dirty talk', 'Dancing close', 'Lingerie', 'Massage', 'Lots of foreplay'] },
+  { title: 'In the moment', items: ['Taking charge', 'Being led', 'Being spoiled', 'Slow and tender', 'Rough and passionate', 'Giving pleasure'] },
+  { title: 'The setting', items: ['Candles & music', 'Shower together', 'Hotel nights', 'Spontaneous', 'All night long', 'Morning after'] },
 ];
+
+// Kinks have their own list (profile details, "Kinks"); "None" says you keep it vanilla and clears the rest.
+export const KINKS_NONE = 'None, I keep it vanilla';
+export const KINKS = ['Role play', 'Dom / sub', 'Spanking', 'Light bondage', 'Blindfolds', 'Hair pulling', 'Toys', 'Praise', 'Sensation play', 'Being watched', 'Latex & leather', 'Feet', KINKS_NONE];
 
 export const TURN_ONS = TURN_ON_GROUPS.flatMap((g) => g.items);
 
@@ -688,8 +692,10 @@ export const IDEAS = [
 export const DETAILS = [
   { key: 'orientation', label: 'Orientation', icon: 'orient', options: ['Straight', 'Gay', 'Lesbian', 'Bisexual', 'Pansexual', 'Queer', 'Curious'] },
   { key: 'relationship', label: 'Relationship', icon: 'link', options: ['Single', 'Open relationship', 'Partnered, ethically', 'Couple', 'It’s complicated'] },
+  { key: 'kinks', label: 'Kinks', icon: 'flame', options: KINKS, multi: true, none: KINKS_NONE },
   { key: 'pronouns', label: 'Pronouns', icon: 'user', options: ['she/her', 'he/him', 'they/them', 'she/they', 'he/they'] },
-  { key: 'height', label: 'Height', icon: 'ruler', options: ['Under 160 cm', '160–169 cm', '170–179 cm', '180–189 cm', '190 cm +'] },
+  // Height: typed exactly, in cm or feet and inches (ProfileFields' HeightInput), not picked from ranges.
+  { key: 'height', label: 'Height', icon: 'ruler', input: 'height', options: [] },
   { key: 'hosting', label: 'Hosting', icon: 'home', options: ['I can host', 'I can’t host', 'Sometimes', 'Hotel person'] },
   { key: 'when', label: 'Usually free', icon: 'clock', options: ['Weeknights', 'Weekends', 'Late nights', 'Daytime', 'Spontaneous'], multi: true },
   { key: 'drinking', label: 'Drinking', icon: 'glass', options: ['Socially', 'Rarely', 'Never', 'Wine o’clock'] },

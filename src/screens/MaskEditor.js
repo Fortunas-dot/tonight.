@@ -570,12 +570,24 @@ export function MaskEditor({ photos, start = 0, onCancel, onDone }) {
   const pw = width - 48;
   const ph = (pw * VH) / VW;
   const [idx, setIdx] = useState(start);
-  const [mask, setMask] = useState('bunny');
+  // "Apply to all my photos" on: one mask (allMask) for every photo. Off: each photo its own (perPhoto); a photo
+  // you haven't picked one for stays bare. One shared mask made it look as if every photo was always masked.
+  const [allMask, setAllMask] = useState('bunny');
+  const [perPhoto, setPerPhoto] = useState({ [start]: 'bunny' });
   const [places, setPlaces] = useState({}); // index → { x, y, s, r, auto }
   const [autoPlaces, setAutoPlaces] = useState({}); // index → what the face finder placed, for "Fit again"
   const [showPoints, setShowPoints] = useState(false);
   const [found, setFound] = useState({}); // index → 'finding' | 'found' | 'none'
-  const [applyAll, setApplyAll] = useState(photos.length > 1);
+  const [applyAll, setApplyAllRaw] = useState(photos.length > 1);
+  const maskFor = (i) => (applyAll ? allMask : perPhoto[i] || 'none');
+  const mask = maskFor(idx);
+  const setMask = (id) => (applyAll ? setAllMask(id) : setPerPhoto((p) => ({ ...p, [idx]: id })));
+  // Switching keeps what's on the open photo: off → it becomes this photo's own mask; on → it goes on all of them.
+  const setApplyAll = (on) => {
+    if (on) setAllMask(mask);
+    else setPerPhoto((p) => ({ ...p, [idx]: mask }));
+    setApplyAllRaw(on);
+  };
   const [burning, setBurning] = useState(null); // { queue: [index...], done: [{index, uri}] }
   // The gesture handler reads the open photo and its placement from here.
   const [live] = useState(() => ({ idx: start, places: {} }));
@@ -647,12 +659,14 @@ export function MaskEditor({ photos, start = 0, onCancel, onDone }) {
   const status = found[idx];
 
   const done = () => {
-    if (!M) {
+    // This photo, then: with "all photos" on, every other photo where a face was found; off, every photo you gave
+    // a mask of its own.
+    const others = photos.map((_, i) => i).filter((i) => i !== idx && maskFor(i) !== 'none' && (!applyAll || found[i] === 'found'));
+    const queue = [...(maskFor(idx) !== 'none' ? [idx] : []), ...others];
+    if (!queue.length) {
       onDone([]);
       return;
     }
-    // This photo always; with "all photos" on, also every other photo where a face was found.
-    const queue = [idx, ...(applyAll ? photos.map((_, i) => i).filter((i) => i !== idx && found[i] === 'found') : [])];
     setBurning({ queue, done: [] });
   };
 
@@ -664,7 +678,7 @@ export function MaskEditor({ photos, start = 0, onCancel, onDone }) {
     } catch {
       uri = null;
     }
-    const doneList = uri ? [...burning.done, { index, uri, mask }] : burning.done;
+    const doneList = uri ? [...burning.done, { index, uri, mask: maskFor(index) }] : burning.done;
     if (rest.length) setBurning({ queue: rest, done: doneList });
     else {
       success();
@@ -829,7 +843,7 @@ export function MaskEditor({ photos, start = 0, onCancel, onDone }) {
         </T>
       </View>
 
-      {burning ? <Burner key={burning.queue[0]} uri={photos[burning.queue[0]]} place={places[burning.queue[0]] || MANUAL} mask={mask} onDone={onBurned} /> : null}
+      {burning ? <Burner key={burning.queue[0]} uri={photos[burning.queue[0]]} place={places[burning.queue[0]] || MANUAL} mask={maskFor(burning.queue[0])} onDone={onBurned} /> : null}
     </Screen>
   );
 }
