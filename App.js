@@ -26,6 +26,7 @@ import { UnderReview } from './src/screens/Review';
 import { EmailSignIn, KeepWithEmail } from './src/screens/EmailAuth';
 import { LockGate } from './src/screens/Lock';
 import { Intro } from './src/screens/Intro';
+import { INTRO_FILM_SEEN, IntroFilm } from './src/screens/IntroFilm';
 import { FakeCall } from './src/screens/FakeCall';
 import { DiscoverPage, ProfilePage } from './src/screens/DiscoverPage';
 import { onNotificationTap, registerForPush } from './src/notifications';
@@ -73,6 +74,17 @@ export default function App() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [intro, setIntro] = useState(true); // opening animation, once per launch
   const endIntro = useCallback(() => setIntro(false), []);
+  // The brand film, once ever: the first time the app is opened, right after the opening animation.
+  const [film, setFilm] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(INTRO_FILM_SEEN)
+      .then((seen) => { if (!seen) setFilm(true); })
+      .catch(() => {});
+  }, []);
+  const endFilm = useCallback(() => {
+    setFilm(false);
+    AsyncStorage.setItem(INTRO_FILM_SEEN, '1').catch(() => {});
+  }, []);
   const [ringing, setRinging] = useState(false); // the fake incoming call
 
   // Get a new OTA update in right away (restarts the app once when there is one).
@@ -424,6 +436,17 @@ export default function App() {
     if (await likeIt(person)) push('match', { person });
   };
 
+  // A ping: a like with an optional note. Throws { code: 'ping_limit' } past 3 a day, so the sheet can say so.
+  // When it makes a match (they had liked you already), the backend sends the note as your first message.
+  const pingIt = async (person, note) => {
+    if (!person.real) return false;
+    const matched = await api.like(person.id, { ping: true, note });
+    setDeck((d) => d.filter((p) => p.id !== person.id));
+    setLikesYou((l) => l.filter((p) => p.id !== person.id));
+    if (matched) await refresh();
+    return matched;
+  };
+
   const openChat = (person, firstMessage) => {
     if (firstMessage) sendMessage(person.id, { me: true, text: firstMessage });
     setTab('chats');
@@ -513,6 +536,11 @@ export default function App() {
                 if (await likeIt(person)) replaceTop('match', { person });
                 else pop();
               }}
+              onPing={async (person, note) => {
+                if (await pingIt(person, note)) replaceTop('match', { person });
+                else pop();
+              }}
+              onPingsLeft={api.pingsLeft}
               onReport={(person) => person.real && reportPerson(person, 'Reported from profile')}
               onBlock={async (person) => {
                 if (!person.real) return pop();
@@ -671,6 +699,10 @@ export default function App() {
               if (show && show.join() !== (profile.show || []).join()) setProfile((p) => ({ ...p, show }));
             }}
             onLike={like}
+            onPing={async (person, note) => {
+              if (await pingIt(person, note)) push('match', { person });
+            }}
+            onPingsLeft={api.pingsLeft}
             onReport={(person) => person.real && reportPerson(person, 'Reported from Discover')}
             onBlock={(person) => person.real && blockPerson(person)}
             onGoLive={(until) => setProfile((p) => ({ ...p, liveUntil: until }))}
@@ -678,7 +710,7 @@ export default function App() {
         ),
         likes: <Likes people={likesYou} blurAll={!!profile.settings?.blurAll} onOpen={(person) => push('profile', { person })} />,
         chats: <Chats chats={chats} filterExplicit={profile.settings?.filterExplicit !== false} onOpen={(id) => push('chat', { id })} />,
-        lounge: <Lounge profile={profile} refreshKey={feedKey} onGuide={(guide) => push('guide', { guide })} onCompose={() => push('compose')} onGroup={(group) => push('group', { group })} onOpenPost={(post) => push('post', { post })} />,
+        lounge: <Lounge profile={profile} refreshKey={feedKey} onGuide={(guide) => push('guide', { guide })} onCompose={() => push('compose')} onGroup={(group) => push('group', { group })} onIdeas={() => push('ideas')} onOpenPost={(post) => push('post', { post })} />,
         me: (
           <Me
             profile={profile}
@@ -707,6 +739,7 @@ export default function App() {
         <StatusBar style="light" />
         <LockGate enabled={!!profile.settings?.faceLock}>{screen}</LockGate>
         {intro ? <Intro onDone={endIntro} /> : null}
+        {!intro && film ? <IntroFilm onDone={endFilm} /> : null}
         {ringing ? (
           <View style={StyleSheet.absoluteFill}>
             <FakeCall onEnd={() => setRinging(false)} />

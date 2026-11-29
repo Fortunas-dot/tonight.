@@ -8,8 +8,10 @@ import { C, F, GRAD } from '../theme';
 import { Icon, Verified } from '../icons';
 import { GradientButton, LiquidBg, Photo, T, prefetchPhotos, success, tap, thud } from '../ui';
 import { FilterSheet, activeCount, applyFilters, filterChips, isLive } from './DiscoverFilters';
-import { DETAILS } from '../data';
+import { DETAILS, TALK_STYLES } from '../data';
 import { MaskIcon } from './MaskEditor';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PingButton, PingNote, PingSheet, SealTip } from './Ping';
 
 function Label({ children, color = C.pinkL, icon }) {
   return (
@@ -97,6 +99,42 @@ function PersonPage({ person, me, blurAll, onReport, onBlock, onJump }) {
         <T style={{ fontSize: 16, lineHeight: 24, marginTop: 8 }}>{person.bio}</T>
       </View>,
     );
+  if (person.talk?.length) {
+    const mineTalk = me?.talk || [];
+    sections.push(
+      <View key="talk" style={[styles.card, { backgroundColor: '#111524', borderColor: '#22335C' }]}>
+        <Label icon="chat" color={C.blueL}>
+          HOW I TEXT
+        </Label>
+        <View style={{ gap: 10, marginTop: 10 }}>
+          {person.talk.map((v) => {
+            const t = TALK_STYLES.find((x) => x.v === v) || { v, icon: 'chat', sub: '' };
+            const shared = mineTalk.includes(v);
+            return (
+              <View key={v} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={[styles.talkIcon, shared && { backgroundColor: C.pinkBg }]}>
+                  <Icon name={t.icon} size={15} color={shared ? C.pinkL : '#C9D6F2'} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T style={{ fontFamily: F.semi, fontSize: 15 }}>{t.v}</T>
+                  {t.sub ? (
+                    <T v="small" c={C.muted}>
+                      {t.sub}
+                    </T>
+                  ) : null}
+                </View>
+                {shared ? (
+                  <T v="small" c={C.pinkL} style={{ fontFamily: F.semi }}>
+                    You too
+                  </T>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      </View>,
+    );
+  }
   if (both.length || person.maybe)
     sections.push(
       <View key="both" onLayout={(e) => setBothY(e.nativeEvent.layout.y)} style={[styles.card, { backgroundColor: '#111A16', borderColor: '#1E3A2E' }]}>
@@ -279,10 +317,12 @@ function PersonPage({ person, me, blurAll, onReport, onBlock, onJump }) {
 
 const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, onReport, onBlock, onGoLive }) {
+export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, onPing, onPingsLeft, onReport, onBlock, onGoLive }) {
   const insets = useSafeAreaInsets();
   const [i, setI] = useState(0);
   const [sheet, setSheet] = useState(false);
+  const ping = usePing(onPingsLeft);
+  const sealTip = useSealTip();
   const [fade] = useState(() => new Animated.Value(1));
   const scroll = useRef(null);
   const blurAll = !!profile?.settings?.blurAll;
@@ -319,12 +359,13 @@ export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, o
     setI(0);
   };
 
-  const next = (liked, swiped = false) => {
+  // pinged: the ping already went out, so just move on as after a like.
+  const next = (liked, swiped = false, pinged = false) => {
     if (!person) return;
     if (liked) thud();
     else tap();
     const advance = () => {
-      if (liked) onLike(person);
+      if (liked && !pinged) onLike(person);
       // A liked real person leaves the deck, so the next one slides into this spot.
       if (!(liked && person.real)) setI((x) => x + 1);
       scroll.current?.scrollTo({ y: 0, animated: false });
@@ -508,6 +549,18 @@ export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, o
           <Pressable accessibilityRole="button" accessibilityLabel={`Pass on ${person.name}`} onPress={() => next(false)} style={styles.pass}>
             <Icon name="close" size={24} stroke={2.4} />
           </Pressable>
+          {onPing ? (
+            <View>
+              {sealTip.show ? <SealTip onClose={sealTip.done} /> : null}
+              <PingButton
+                name={person.name}
+                onPress={() => {
+                  sealTip.done();
+                  ping.open(person);
+                }}
+              />
+            </View>
+          ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel={`Like ${person.name}`} onPress={() => next(true)} style={{ flex: 1 }}>
             <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.like}>
               <Icon name="heart" size={20} color="#FFFFFF" fill="#FFFFFF" />
@@ -518,6 +571,21 @@ export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, o
           </Pressable>
         </LinearGradient>
       ) : null}
+
+      <PingSheet
+        key={ping.n}
+        visible={!!ping.person}
+        person={ping.person}
+        me={profile}
+        left={ping.left}
+        onClose={ping.close}
+        onSend={async (note) => {
+          const who = ping.person;
+          await onPing(who, note);
+          ping.close();
+          if (who?.id === person?.id) next(true, false, true);
+        }}
+      />
 
       <FilterSheet
         visible={sheet}
@@ -536,6 +604,7 @@ export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, o
 }
 
 const styles = StyleSheet.create({
+  talkIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#1A2440', alignItems: 'center', justifyContent: 'center' },
   top: { backgroundColor: 'rgba(14,12,16,0.92)', borderBottomWidth: 1, borderBottomColor: C.line, zIndex: 5 },
   liveBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: '#3A2A2E', marginRight: 8 },
   liveBtnOn: { borderColor: '#2BC48A', backgroundColor: 'rgba(43,196,138,0.12)' },
@@ -578,15 +647,54 @@ const styles = StyleSheet.create({
   like: { height: 56, borderRadius: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });
 
+// The "New: Seals" hint shows above the Seal button until it is tapped once (on this phone).
+const SEAL_TIP_KEY = 'tonight.sealTipSeen';
+function useSealTip() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(SEAL_TIP_KEY).then((v) => !v && setShow(true), () => {});
+  }, []);
+  return {
+    show,
+    done: () => {
+      if (!show) return;
+      setShow(false);
+      AsyncStorage.setItem(SEAL_TIP_KEY, '1').catch(() => {});
+    },
+  };
+}
+
+/** Which person the ping sheet is open for, and how many pings are left today. */
+function usePing(onPingsLeft) {
+  const [person, setPerson] = useState(null);
+  const [left, setLeft] = useState(null);
+  const [n, setN] = useState(0); // a fresh sheet (empty note) each time it opens
+  return {
+    person,
+    left,
+    n,
+    open: (p) => {
+      tap();
+      setLeft(null);
+      setN((x) => x + 1);
+      setPerson(p);
+      Promise.resolve(onPingsLeft?.() ?? 3).then(setLeft, () => setLeft(3));
+    },
+    close: () => setPerson(null),
+  };
+}
+
 /** A single person's page opened from Likes or a chat: same layout as Discover, with Close, Pass and Like. */
-export function ProfilePage({ person, me, onClose, onLike, onReport, onBlock, showActions = true }) {
+export function ProfilePage({ person, me, onClose, onLike, onPing, onPingsLeft, onReport, onBlock, showActions = true }) {
   const insets = useSafeAreaInsets();
   const scroll = useRef(null);
   const blurAll = !!me?.settings?.blurAll;
+  const ping = usePing(onPingsLeft);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <LiquidBg />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 56, paddingBottom: showActions ? 120 : 40 }} showsVerticalScrollIndicator={false}>
+        {person.ping ? <PingNote from={person.name} to={me?.name} note={person.ping.note} at={person.ping.at} style={{ marginBottom: 16 }} /> : null}
         <PersonPage person={person} me={me} blurAll={blurAll} onReport={onReport} onBlock={onBlock} onJump={(y) => scroll.current?.scrollTo({ y: Math.max(0, y + insets.top + 44), animated: true })} />
       </ScrollView>
       <View style={[styles.closeBar, { paddingTop: insets.top + 4 }]}>
@@ -599,6 +707,7 @@ export function ProfilePage({ person, me, onClose, onLike, onReport, onBlock, sh
           <Pressable accessibilityRole="button" accessibilityLabel={`Pass on ${person.name}`} onPress={onClose} style={styles.pass}>
             <Icon name="close" size={24} stroke={2.4} />
           </Pressable>
+          {onPing && !person.ping ? <PingButton name={person.name} onPress={() => ping.open(person)} /> : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Like ${person.name}`}
@@ -617,6 +726,18 @@ export function ProfilePage({ person, me, onClose, onLike, onReport, onBlock, sh
           </Pressable>
         </LinearGradient>
       ) : null}
+      <PingSheet
+        key={ping.n}
+        visible={!!ping.person}
+        person={ping.person}
+        me={me}
+        left={ping.left}
+        onClose={ping.close}
+        onSend={async (note) => {
+          await onPing(person, note);
+          ping.close();
+        }}
+      />
     </View>
   );
 }

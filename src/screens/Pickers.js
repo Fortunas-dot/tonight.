@@ -1,9 +1,9 @@
-// What you're after, your boundaries and your turn-ons: shared by onboarding and Edit profile.
+// What you're after, your boundaries, your turn-ons and how you text: shared by onboarding and Edit profile.
 import { Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, GRAD } from '../theme';
 import { Icon } from '../icons';
-import { BOUNDARIES, KIND_INTENTS, MAX_TURN_ONS, TURN_ON_GROUPS, WHEN_INTENTS } from '../data';
+import { BOUNDARIES, KIND_INTENTS, MAX_TALK, MAX_TURN_ONS, TALK_STYLES, TURN_ON_GROUPS, WHEN_INTENTS } from '../data';
 import { Chip, T, tap } from '../ui';
 
 const ANSWERS = [
@@ -49,8 +49,8 @@ const INTENT_INFO = {
   'Open to more': { icon: 'spark', sub: 'See where it goes' },
 };
 
-function IntentTile({ label, on, onPress }) {
-  const info = INTENT_INFO[label] || { icon: 'check', sub: '' };
+function IntentTile({ label, on, onPress, info: given, faded }) {
+  const info = given || INTENT_INFO[label] || { icon: 'check', sub: '' };
   const inner = (
     <View style={[styles.tile, styles.intentTile, on && styles.tileOn]}>
       <Icon name={info.icon} size={22} color={on ? C.pinkL : C.muted} />
@@ -70,7 +70,7 @@ function IntentTile({ label, on, onPress }) {
     </View>
   );
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${label}: ${info.sub}`} onPress={onPress} style={styles.tileCell}>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${label}: ${info.sub}`} onPress={onPress} style={[styles.tileCell, faded && { opacity: 0.45 }]}>
       {on ? (
         <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tileRing}>
           {inner}
@@ -198,6 +198,41 @@ export function TurnOnPicker({ turnOns, setTurnOns }) {
       </View>
     </View>
   ));
+}
+
+// "How I text": up to MAX_TALK styles, so matches know what to expect before they say hi.
+export function TalkPicker({ talk, setTalk, first }) {
+  const full = talk.length >= MAX_TALK;
+  return (
+    <>
+      <View style={[styles.capsRow, first && { marginTop: 14 }]}>
+        <T v="small" c={C.faint} style={[styles.capsLabel, { marginTop: 0 }]}>
+          HOW I TEXT
+        </T>
+        <T v="small" c={full ? C.pinkL : C.faint}>
+          {talk.length} of {MAX_TALK}
+        </T>
+      </View>
+      <View style={styles.tileGrid}>
+        {TALK_STYLES.map((t) => {
+          const on = talk.includes(t.v);
+          return (
+            <IntentTile
+              key={t.v}
+              label={t.v}
+              info={t}
+              on={on}
+              faded={full && !on}
+              onPress={() => {
+                tap();
+                togList(talk, setTalk, t.v, MAX_TALK);
+              }}
+            />
+          );
+        })}
+      </View>
+    </>
+  );
 }
 
 const styles = StyleSheet.create({

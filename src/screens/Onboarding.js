@@ -9,7 +9,7 @@ import { MAX_TURN_ONS, VOWS } from '../data';
 import { MaskEditor } from './MaskEditor';
 import { FireBurst } from './FireBurst';
 import { BIO_MAX, SearchSelect } from './ProfileFields';
-import { BoundaryPicker, IntentPicker, TurnOnPicker } from './Pickers';
+import { BoundaryPicker, IntentPicker, TalkPicker, TurnOnPicker } from './Pickers';
 import { countryCode, searchCities, searchCountries } from '../countries';
 import * as api from '../backend';
 import { versionLabel } from '../version';
@@ -938,6 +938,7 @@ export function Boundaries({ profile, setProfile, next, back }) {
   const [intents, setIntents] = useState(profile.intents || ['Tonight']);
   const [answers, setAnswers] = useState(profile.boundaries || { 'Meet for a drink first': 'Yes', 'Protection, always': 'Yes' });
   const [turnOns, setTurnOns] = useState(profile.turnOns || []);
+  const [talk, setTalk] = useState(profile.talk || []);
   return (
     <Screen scroll>
       <Header onBack={back} step={4} total={STEPS} />
@@ -960,10 +961,17 @@ export function Boundaries({ profile, setProfile, next, back }) {
         Shared ones light up for matches.
       </T>
       <TurnOnPicker turnOns={turnOns} setTurnOns={setTurnOns} />
+      <T v="h" style={{ marginTop: 28 }}>
+        How you text
+      </T>
+      <T v="small" c={C.muted} style={{ marginTop: 2 }}>
+        Matches see this before they say hi.
+      </T>
+      <TalkPicker talk={talk} setTalk={setTalk} first />
       <View style={{ height: 28 }} />
       <Next
         onPress={() => {
-          setProfile({ ...profile, intents, boundaries: answers, turnOns });
+          setProfile({ ...profile, intents, boundaries: answers, turnOns, talk });
           next();
         }}
       />

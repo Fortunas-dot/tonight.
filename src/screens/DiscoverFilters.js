@@ -1,18 +1,21 @@
-// Discover filters, like other dating apps: age range, where, verified only, what they're after.
+// Discover filters, like other dating apps (Feeld's set, Nov 2026): age range, where, verified only, what they're after,
+// desires (their turn-ons) and LGBTQIA+ only.
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { C, F, GRAD } from '../theme';
 import { Icon } from '../icons';
-import { DETAILS, KIND_INTENTS, WHEN_INTENTS } from '../data';
+import { KIND_INTENTS, TURN_ON_GROUPS, WHEN_INTENTS } from '../data';
 import { GradientButton, T, Toggle, tap } from '../ui';
 import { Grabber, useSwipeDown } from '../sheet';
 
-const LANGUAGES = DETAILS.find((d) => d.key === 'languages').options;
 const HOSTS = ['I can host', 'Sometimes'];
+// LGBTQIA+ only: anyone whose orientation isn't Straight, or who is non-binary.
+const QUEER = ['Gay', 'Lesbian', 'Bisexual', 'Pansexual', 'Queer', 'Curious'];
+const isQueer = (p) => QUEER.includes(p.details?.orientation) || p.gender === 'Non-binary';
 
-export const DEFAULT_FILTERS = { ageMin: 18, ageMax: 60, where: 'anywhere', verifiedOnly: false, intents: [], canHost: false, languages: [], sort: 'fit', liveOnly: false };
+export const DEFAULT_FILTERS = { ageMin: 18, ageMax: 60, where: 'anywhere', verifiedOnly: false, intents: [], canHost: false, desires: [], lgbtq: false, sort: 'fit', liveOnly: false };
 const SHOW = ['Women', 'Men', 'Non-binary', 'Couples'];
 const WHERE = [
   { id: 'anywhere', label: 'Anywhere' },
@@ -28,7 +31,8 @@ export function activeCount(f) {
   if (f.verifiedOnly) n++;
   if (f.intents.length) n++;
   if (f.canHost) n++;
-  if (f.languages?.length) n++;
+  if (f.desires?.length) n++;
+  if (f.lgbtq) n++;
   return n;
 }
 
@@ -47,7 +51,9 @@ export function applyFilters(deck, f, me) {
     if (p.real && f.where === 'country' && !same(p.country, me?.country)) return false;
     if (f.intents.length && p.intents?.length && !p.intents.some((i) => f.intents.includes(i))) return false;
     if (f.canHost && !HOSTS.includes(p.details?.hosting)) return false;
-    if (f.languages?.length && !(p.details?.languages || []).some((l) => f.languages.includes(l))) return false;
+    // Desires: at least one of the picked turn-ons.
+    if (f.desires?.length && !(p.turnOns || []).some((t) => f.desires.includes(t))) return false;
+    if (f.lgbtq && p.real && !isQueer(p)) return false;
     return true;
   });
   // Here tonight first. Then Best fit: most boundaries in common; Newest keeps the server's order.
@@ -68,7 +74,8 @@ export function filterChips(f, show) {
     { id: 'verified', label: 'Verified only', on: f.verifiedOnly },
     { id: 'intents', label: f.intents.length ? f.intents.join(', ') : 'Looking for', on: f.intents.length > 0 },
     { id: 'host', label: 'Can host', on: !!f.canHost },
-    { id: 'lang', label: f.languages?.length ? f.languages.join(', ') : 'Languages', on: !!f.languages?.length },
+    { id: 'desires', label: f.desires?.length ? f.desires.join(', ') : 'Desires', on: !!f.desires?.length },
+    { id: 'lgbtq', label: 'LGBTQIA+', on: !!f.lgbtq },
   ];
 }
 
@@ -237,12 +244,32 @@ export function FilterSheet({ visible, filters, show, hasCity, hasCountry, onClo
           ))}
 
           <T v="label" c={C.muted} style={styles.h}>
-            Speaks
+            Desires
           </T>
-          <View style={styles.wrap}>
-            {LANGUAGES.map((l) => (
-              <Chip key={l} label={l} on={(f.languages || []).includes(l)} onPress={() => setF({ ...f, languages: toggle(f.languages || [], l) })} />
-            ))}
+          <T v="small" c={C.faint} style={{ marginBottom: 8 }}>
+            Shows people into at least one of these.
+          </T>
+          {TURN_ON_GROUPS.map((g) => (
+            <View key={g.title} style={{ marginBottom: 10 }}>
+              <T v="small" c={C.faint} style={{ marginBottom: 6 }}>
+                {g.title}
+              </T>
+              <View style={styles.wrap}>
+                {g.items.map((t) => (
+                  <Chip key={t} label={t} on={(f.desires || []).includes(t)} onPress={() => setF({ ...f, desires: toggle(f.desires || [], t) })} />
+                ))}
+              </View>
+            </View>
+          ))}
+
+          <View style={styles.row}>
+            <View style={{ flex: 1 }}>
+              <T style={{ fontFamily: F.medium }}>LGBTQIA+ only</T>
+              <T v="small" c={C.muted}>
+                Only queer, bi, gay, lesbian and non-binary members
+              </T>
+            </View>
+            <Toggle value={!!f.lgbtq} onChange={(v) => setF({ ...f, lgbtq: v })} label="LGBTQIA+ only" />
           </View>
 
           <View style={styles.row}>

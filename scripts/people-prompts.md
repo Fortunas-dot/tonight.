@@ -28,6 +28,7 @@ node scripts/seed-demo.mjs                         # create / update the demo pr
 - Hands out of the frame, in pockets or in the lap. Held objects grow extra fingers.
 - Plain smooth fabrics; no knitwear, lace or small prints. Plain walls; no rows of identical things or crowds.
 - Masks: "- **Mask:**" picks the app mask (bunny, masq, kitten, devil, angel, lace, latex, bow, crystal, frost) that scripts/mask-people.mjs burns into every photo.
+- Talk: "- **Talk:**" is the person's "How I text" (up to 3 of TALK_STYLES in src/data.js), saved in details.talk.
 - Theme: Tonight is about going out. Dressed up for the evening, bars, rooftops, flash photos — flirty, never explicit.
 
 ## Settings
@@ -63,6 +64,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Host at my place
 - **Details:** orientation=Straight; relationship=Single; pronouns=she/her; height=170–179 cm; hosting=Sometimes; when=Weekends, Late nights; drinking=Socially; smoking=Never; languages=Dutch, English; sign=Scorpio
 - **Prompts:** Green flags=Asks what I like and remembers it next time. | Ask me about=The bar I'd take you to first.
+- **Talk:** Flirty, Quick to plan
 
 ## Ines (ines)
 
@@ -87,6 +89,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Stay the night, Go to theirs
 - **Details:** orientation=Bisexual; relationship=Single; pronouns=she/her; height=160–169 cm; hosting=I can't host; when=Late nights, Spontaneous; drinking=Socially; smoking=Socially; languages=Spanish, English; sign=Leo
 - **Prompts:** The way to win me over=Pick the music. If it's good, I'm yours for the night. | A turn-off for me=Being on your phone the whole night.
+- **Talk:** Voice notes, Emoji fluent
 
 ## Maya (maya)
 
@@ -111,6 +114,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Stay the night
 - **Details:** orientation=Straight; relationship=Single; pronouns=she/her; height=170–179 cm; hosting=I can host; when=Weeknights, Weekends; drinking=Wine o'clock; smoking=Never; languages=Dutch, English; sign=Taurus
 - **Prompts:** Green flags=Shows up on time and says what he wants. | After a date, I like to=Get a message the next morning.
+- **Talk:** Straight to the point, Quick to plan
 
 ## Sofie (sofie)
 
@@ -135,6 +139,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Couples & threesomes
 - **Details:** orientation=Bisexual; relationship=Open relationship; pronouns=she/her; height=160–169 cm; hosting=Hotel person; when=Weeknights; drinking=Socially; smoking=Never; languages=Dutch, French, English; sign=Libra
 - **Prompts:** My most spontaneous moment=A last-minute train to Paris for one dinner. | I'll know it's a match when=We forget to check the time.
+- **Talk:** Slow burn, Replies when I can
 
 ## Daan (daan)
 
@@ -159,6 +164,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Stay the night
 - **Details:** orientation=Straight; relationship=Single; pronouns=he/him; height=180–189 cm; hosting=I can host; when=Late nights, Weekends; drinking=Socially; smoking=Never; languages=Dutch, English; sign=Gemini
 - **Prompts:** Ask me about=The record I'd put on first. | A secret talent=Breakfast the morning after.
+- **Talk:** Flirty, Emoji fluent
 
 ## Youssef (youssef)
 
@@ -183,6 +189,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Stay the night
 - **Details:** orientation=Straight; relationship=Single; pronouns=he/him; height=180–189 cm; hosting=Sometimes; when=Late nights, Weekends; drinking=Rarely; smoking=Never; languages=Dutch, Arabic, English, French; sign=Aries
 - **Prompts:** The way to win me over=Laugh at my worst joke like it was my best. | Green flags=Says what she wants, no guessing games.
+- **Talk:** Flirty, Voice notes
 
 ## Lucas (lucas)
 
@@ -207,6 +214,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Couples & threesomes, Stay the night
 - **Details:** orientation=Bisexual; relationship=Single; pronouns=he/him; height=170–179 cm; hosting=I can host; when=Late nights, Spontaneous; drinking=Socially; smoking=Socially; languages=Portuguese, English, Spanish; sign=Sagittarius
 - **Prompts:** My most spontaneous moment=Flew to Lisbon for a concert, booked it at midnight. | A secret talent=I can teach anyone to samba in five minutes.
+- **Talk:** Emoji fluent, Voice notes, Quick to plan
 
 ## Thomas (thomas)
 
@@ -231,6 +239,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Host at my place, Kink-friendly
 - **Details:** orientation=Straight; relationship=Single; pronouns=he/him; height=180–189 cm; hosting=Hotel person; when=Weeknights, Weekends; drinking=Wine o'clock; smoking=Never; languages=Dutch, French, English; sign=Capricorn
 - **Prompts:** After a date, I like to=Send a message before you get home. | I'll know it's a match when=We close the restaurant.
+- **Talk:** Slow burn, Straight to the point
 
 ## Emre (emre)
 
@@ -255,6 +264,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Stay the night
 - **Details:** orientation=Straight; relationship=Single; pronouns=he/him; height=180–189 cm; hosting=I can host; when=Weeknights, Late nights; drinking=Socially; smoking=Never; languages=Turkish, German, English, Dutch; sign=Scorpio
 - **Prompts:** Ask me about=The safe word I always suggest. | Green flags=Tells me her limits before I have to ask.
+- **Talk:** Straight to the point, Slow burn
 
 ## Noor (noor)
 
@@ -279,6 +289,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Go to theirs, Couples & threesomes
 - **Details:** orientation=Bisexual; relationship=Single; pronouns=she/her; height=170–179 cm; hosting=I can't host; when=Weekends, Spontaneous; drinking=Socially; smoking=Socially; languages=Dutch, English, German; sign=Gemini
 - **Prompts:** A turn-off for me=Asking for my number before saying hi. | My most spontaneous moment=Went home with a DJ. Best breakfast ever.
+- **Talk:** Flirty, Quick to plan
 
 ## Giulia (giulia)
 
@@ -303,6 +314,7 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Kink-friendly
 - **Details:** orientation=Straight; relationship=Single; pronouns=she/her; height=160–169 cm; hosting=I can host; when=Weeknights, Weekends; drinking=Wine o'clock; smoking=Never; languages=Italian, English, Spanish; sign=Cancer
 - **Prompts:** The way to win me over=Eat seconds and mean it. | After a date, I like to=Stay in bed until noon.
+- **Talk:** Voice notes, Slow burn
 
 ## Robin (robin)
 
@@ -327,3 +339,4 @@ A person's own **Show** line replaces this list for them (Lotte: the café Candi
 - **Maybe:** Host at my place, Kink-friendly
 - **Details:** orientation=Queer; relationship=Single; pronouns=they/them; height=170–179 cm; hosting=Sometimes; when=Late nights, Weekends; drinking=Socially; smoking=420 friendly; languages=Dutch, English; sign=Aquarius
 - **Prompts:** Green flags=Asks for my pronouns and then just gets on with it. | Ask me about=The best queer night in Utrecht.
+- **Talk:** Emoji fluent, Replies when I can

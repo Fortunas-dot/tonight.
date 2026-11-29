@@ -7,7 +7,6 @@ import { KINKS_NONE } from './data';
 // Turn-ons that moved to Kinks in Nov 2026 (see saveProfileNow).
 const LEGACY_KINKS = ['Role play', 'Hair pulling', 'Blindfolds', 'Light bondage', 'Toys'];
 
-
 const BUCKET = 'photos';
 const URL_TTL = 60 * 60 * 24; // signed photo links last a day
 
@@ -169,10 +168,11 @@ const authError = (error) => {
   const msg = (error?.message || '').toLowerCase();
   if (code === 'email_exists' || msg.includes('already') || msg.includes('registered')) return 'taken';
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || msg.includes('rate limit')) return 'rate';
-  if (code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid')) return 'code';
-  if (code === 'invalid_credentials' || msg.includes('invalid login')) return 'credentials';
-  if (code === 'weak_password' || msg.includes('password')) return 'weak';
+  // Wrong email/password first: "Invalid login credentials" also contains "invalid", which showed the expired-link message.
+  if (code === 'invalid_credentials' || msg.includes('invalid login') || msg.includes('credentials')) return 'credentials';
   if (code === 'email_address_invalid' || msg.includes('email address')) return 'email';
+  if (code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid')) return 'code';
+  if (code === 'weak_password' || msg.includes('password')) return 'weak';
   return 'failed';
 };
 
@@ -321,7 +321,8 @@ async function saveProfileNow(profile, onboarded) {
     country: profile.country || null,
     // A hidden city stays private (profile_private); the public profile then has none.
     city: profile.settings?.hideCity ? null : profile.city || null,
-    details: profile.details ?? {},
+    // "How I text" lives in details (jsonb), so it needs no column of its own.
+    details: { ...(profile.details ?? {}), talk: profile.talk ?? [] },
     prompts: (profile.prompts || []).filter((x) => x?.q && x?.a?.trim()).slice(0, 3),
     paused: !!profile.settings?.paused,
     prompt: profile.prompt ?? null,
@@ -395,7 +396,8 @@ export async function loadMyProfile() {
       settings: priv?.settings || {},
       wishlist: priv?.wishlist || [],
       liveUntil: data.live_until || null,
-      details: data.details || {},
+      details: withoutTalk(data.details),
+      talk: data.details?.talk || [],
       prompts: data.prompts || [],
       prompt: data.prompt,
       photos: urls,
@@ -432,6 +434,12 @@ export async function verifyFace(profile, selfieUri) {
 
 /* ---------- Other people ---------- */
 
+// details minus "How I text", which the app keeps as profile.talk.
+function withoutTalk(details) {
+  const { talk, ...rest } = details || {};
+  return rest;
+}
+
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const time = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'late');
 
@@ -463,7 +471,8 @@ function toPerson(row, me, url, allUrls = []) {
     verified: !!row.verified,
     intents: row.intents || [],
     turnOns: row.turn_ons || [],
-    details: row.details || {},
+    details: withoutTalk(row.details),
+    talk: row.details?.talk || [],
     prompts: row.prompts || [],
     photos: allUrls.length ? allUrls : url ? [url] : [],
     gender: row.gender || null,
@@ -494,21 +503,42 @@ export async function loadDeck(me) {
 
 export async function loadLikesYou(me) {
   if (!uid) return [];
-  const { data, error } = await supabase.rpc('likes_you');
+  const [{ data, error }, { data: pings }] = await Promise.all([supabase.rpc('likes_you'), supabase.rpc('my_pings')]);
   if (error) return [];
-  return withPhotos(data, me);
+  const people = await withPhotos(data, me);
+  // Who pinged me, with their note: those come first in Likes.
+  const byId = Object.fromEntries((pings || []).map((p) => [p.liker, p]));
+  return people
+    .map((p) => (byId[p.id] ? { ...p, ping: { note: byId[p.id].note || '', at: byId[p.id].created_at } } : p))
+    .sort((a, b) => (b.ping ? 1 : 0) - (a.ping ? 1 : 0));
 }
 
-/** Likes someone. Resolves to true when it is a match. */
-export async function like(personId) {
+/** Pings I have left today (3 a day). */
+export async function pingsLeft() {
+  if (!uid) return 0;
+  const { data, error } = await supabase.rpc('pings_left');
+  return error ? 0 : data;
+}
+
+/**
+ * Likes someone; with { ping: true, note } it is a ping, a stronger like with an optional note.
+ * Resolves to true when it is a match. A ping over the daily limit throws an Error with code 'ping_limit'.
+ */
+export async function like(personId, { ping = false, note = '' } = {}) {
   if (!uid) return false;
-  const { error } = await supabase.from('likes').insert({ liker: uid, likee: personId });
+  const row = { liker: uid, likee: personId };
+  if (ping) Object.assign(row, { ping: true, note: note.trim().slice(0, 140) || null });
+  const { error } = await supabase.from('likes').insert(row);
   if (error && error.code !== '23505') {
     console.warn('[backend] like failed', error.message);
+    // A Seal that didn't go out says so (the sheet shows it), instead of looking sent.
+    if (ping) throw Object.assign(new Error(error.message), { code: /ping_limit/.test(error.message) ? 'ping_limit' : 'failed' });
     return false;
   }
   const [a, b] = uid < personId ? [uid, personId] : [personId, uid];
   const { data } = await supabase.from('matches').select('id').eq('user_a', a).eq('user_b', b).maybeSingle();
+  // A ping that makes a match (they liked me already): its note becomes my first message.
+  if (data && row.note) await sendMessage(data.id, row.note);
   return !!data;
 }
 

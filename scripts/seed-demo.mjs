@@ -7,6 +7,7 @@
 // Demo profiles like back whoever likes them (trigger likes_zz_demo), and the app labels them.
 //
 //   node scripts/seed-demo.mjs            create / update every demo person
+//   node scripts/seed-demo.mjs --talk     only update each person's "How I text" (details.talk), nothing else
 //   node scripts/seed-demo.mjs --remove   delete every demo account in the sessions file (photos included)
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -65,7 +66,8 @@ function rowFor(p, id, photos) {
     prompt: p.Prompt,
     country: p.Country,
     city: p.City,
-    details,
+    // "How I text" lives in details.talk, like the app saves it (src/backend.js).
+    details: { ...details, talk: list(p.Talk) },
     prompts,
     photos,
     blur_face: false,
@@ -108,6 +110,20 @@ async function seed() {
     console.log(`${p.name}: ready (${paths.length} photos) ${id}`);
   }
   console.log(`\nMark them as demo:\nupdate public.profiles set is_demo = true where id in (${ids.map((i) => `'${i}'`).join(', ')});`);
+}
+
+// node scripts/seed-demo.mjs --talk: only sets "How I text" (details.talk) from people-prompts.md; photos stay as they are.
+async function talkOnly() {
+  const { people } = await loadPeople();
+  for (const p of people) {
+    if (!sessions[p.slug]) { console.log(`${p.slug}: no demo account yet — run without --talk first`); continue; }
+    const { client, id } = await signIn(p.slug);
+    const { data, error: readErr } = await client.from('profiles').select('details').eq('id', id).maybeSingle();
+    if (readErr || !data) { console.log(`${p.name}: no profile (${readErr?.message || 'missing'})`); continue; }
+    const { error } = await client.from('profiles').update({ details: { ...(data.details || {}), talk: list(p.Talk) } }).eq('id', id);
+    if (error) throw new Error(`${p.name}: ${error.message}`);
+    console.log(`${p.name}: ${list(p.Talk).join(', ') || '(none)'}`);
+  }
 }
 
 // node scripts/seed-demo.mjs --photos <slug> [<slug> …]: replace only those people's photos (e.g. after fixing a mask).
@@ -158,6 +174,7 @@ async function removeAll() {
 
 try {
   if (process.argv.includes('--remove')) await removeAll();
+  else if (process.argv.includes('--talk')) await talkOnly();
   else if (process.argv.includes('--photos')) await photosOnly(process.argv.slice(2).filter((a) => !a.startsWith('--')));
   else await seed();
 } catch (err) {

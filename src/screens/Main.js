@@ -10,6 +10,7 @@ import { completeness } from '../completeness';
 import * as api from '../backend';
 import Svg, { Circle as SvgCircle, Defs as SvgDefs, LinearGradient as SvgGrad, Path as SvgPath, Stop as SvgStop } from 'react-native-svg';
 import { Avatar, Card, GhostButton, GradientButton, Header, IconButton, LiquidBg, LiveDot, Photo, Rise, Row, Screen, Segmented, T, success, tap } from '../ui';
+import { PingNote } from './Ping';
 
 /* ---------- Match ---------- */
 
@@ -137,7 +138,9 @@ export function Match({ person, me, onChat, onClose }) {
 /* ---------- Likes you ---------- */
 
 export function Likes({ people: real = [], onOpen, blurAll }) {
-  const people = real;
+  // Pings (stronger likes, maybe with a note) get their own row at the top; the rest stay in the grid.
+  const pinged = real.filter((p) => p.ping);
+  const people = real.filter((p) => !p.ping);
   return (
     <Screen scroll>
       <T v="title" style={{ marginTop: 8 }}>
@@ -156,6 +159,27 @@ export function Likes({ people: real = [], onOpen, blurAll }) {
             </T>
           </View>
         </Card>
+      ) : null}
+      {pinged.length ? (
+        <>
+          <T v="label" c={C.faint} style={{ marginTop: 20, marginBottom: 2 }}>
+            Sealed for you
+          </T>
+          {pinged.map((p, i) => (
+            <Rise key={p.id} delay={i * 70}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${p.name} sent you a Seal${p.ping.note ? `: ${p.ping.note}` : ''}`} onPress={() => onOpen(p)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
+                <Photo seed={p.seed} uri={p.photo} blur={p.blurred || blurAll} style={{ width: 92, height: 120, borderRadius: 16 }}>
+                  <LinearGradient colors={['rgba(14,12,16,0)', 'rgba(14,12,16,0.9)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 8, paddingTop: 24 }}>
+                    <T style={{ fontFamily: F.display, fontSize: 14 }} numberOfLines={1}>
+                      {p.name}, {p.age}
+                    </T>
+                  </LinearGradient>
+                </Photo>
+                <PingNote compact from={p.name} note={p.ping.note} at={p.ping.at} style={{ flex: 1 }} />
+              </Pressable>
+            </Rise>
+          ))}
+        </>
       ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
         {people.map((p, i) => (

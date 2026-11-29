@@ -480,7 +480,7 @@ async function remindQA() {
   }
 }
 
-export function Lounge({ onGuide, onOpenPost, onCompose, onGroup, profile, refreshKey }) {
+export function Lounge({ onGuide, onOpenPost, onCompose, onGroup, onIdeas, profile, refreshKey }) {
   const [tab, setTab] = useState('feed');
   const [reminded, setReminded] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -689,6 +689,21 @@ export function Lounge({ onGuide, onOpenPost, onCompose, onGroup, profile, refre
                 </T>
               </Pressable>
             </LinearGradient>
+
+            {onIdeas ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Ideas board: vote on what we build next" onPress={() => (tap(), onIdeas())} style={[styles.card, styles.ideasRow]}>
+                <View style={styles.ideasIcon}>
+                  <Icon name="bulb" size={20} color="#FFD27A" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T style={{ fontFamily: F.semi, fontSize: 14 }}>Ideas board</T>
+                  <T v="small" c={C.muted}>
+                    Suggest and vote on what we build next
+                  </T>
+                </View>
+                <Icon name="chev" size={16} color={C.muted} stroke={2.2} />
+              </Pressable>
+            ) : null}
 
             {posts === null ? (
               <T v="meta" c={C.muted} style={{ textAlign: 'center', marginTop: 30 }}>
@@ -1118,6 +1133,9 @@ const CAT_STYLE = {
   Confidence: { icon: 'spark', colors: ['#FFB23D', '#F0287A'] },
   Hosting: { icon: 'home', colors: ['#7B3CFF', '#3B7BFF'] },
   Positions: { icon: 'couple', colors: ['#F0287A', '#7B3CFF'] },
+  'Casual & FWB': { icon: 'link', colors: ['#7B3CFF', '#F0287A'] },
+  'Groups & couples': { icon: 'group', colors: ['#FF8A3D', '#7B3CFF'] },
+  Pleasure: { icon: 'star', colors: ['#F0287A', '#FFB23D'] },
 };
 const catStyle = (cat) => CAT_STYLE[cat] || { icon: 'book', colors: [C.pink, C.blue] };
 
@@ -1677,6 +1695,8 @@ export function PostView({ post: initial, onBack }) {
 }
 
 const styles = StyleSheet.create({
+  ideasRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 12, paddingBottom: 12 },
+  ideasIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#2E2510', alignItems: 'center', justifyContent: 'center' },
   moreBadge: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(14,12,16,0.55)', alignItems: 'center', justifyContent: 'center' },
   viewerClose: { position: 'absolute', right: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   viewerDots: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
