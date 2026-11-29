@@ -1028,18 +1028,22 @@ export function GroupView({ group: start, onBack, onOpenPost, onCompose, refresh
       },
     ]);
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   return (
     <Screen scroll pad={0}>
-      {/* The cover runs behind the status bar; the back button sits below it. */}
-      <View style={{ height: 230 + insets.top, marginTop: -(insets.top + 8), overflow: 'hidden' }}>
-        <GroupCover group={group} style={StyleSheet.absoluteFill} />
-        <LinearGradient colors={['rgba(14,12,16,0.35)', 'rgba(14,12,16,0)', C.bg]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
-        <View style={{ position: 'absolute', left: 20, right: 20, bottom: 10 }}>
-          <T style={{ fontFamily: F.displayX, fontSize: 28, letterSpacing: -0.5 }}>{group.name}</T>
-          <T v="meta" c="#D9D2D6">
-            {group.about} · {membersLabel(group.members)}
-          </T>
+      {/* The cover starts below the status bar (its top was hidden under the clock and back button) and keeps nearly
+          its whole shape; the name and description sit under it, not over the drawing. */}
+      <View style={{ height: insets.top + width * 0.7, marginTop: -(insets.top + 8), overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', top: insets.top, left: 0, right: 0, bottom: 0 }}>
+          <GroupCover group={group} style={StyleSheet.absoluteFill} />
         </View>
+        <LinearGradient colors={[C.bg, 'rgba(14,12,16,0)', 'rgba(14,12,16,0)', C.bg]} locations={[0, 0.22, 0.75, 1]} style={StyleSheet.absoluteFill} />
+      </View>
+      <View style={{ paddingHorizontal: 20, marginTop: 4 }}>
+        <T style={{ fontFamily: F.displayX, fontSize: 28, letterSpacing: -0.5 }}>{group.name}</T>
+        <T v="meta" c="#D9D2D6">
+          {group.about} · {membersLabel(group.members)}
+        </T>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -1690,7 +1694,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   featured: { marginTop: 14, borderRadius: 24, padding: 18, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  featuredArt: { alignSelf: 'stretch', aspectRatio: 16 / 9, borderRadius: 16, overflow: 'hidden', marginBottom: 14 },
+  featuredArt: { alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: 16, overflow: 'hidden', marginBottom: 14 },
   featuredGlow: { position: 'absolute', right: -60, top: -60, width: 180, height: 180, borderRadius: 90, opacity: 0.35 },
   featuredBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: 'rgba(14,12,16,0.45)' },
   readBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: C.ink, marginTop: 16 },

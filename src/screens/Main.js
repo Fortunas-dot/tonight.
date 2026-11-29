@@ -1005,7 +1005,7 @@ export function GuideView({ guide, onBack, profile, setProfile }) {
     <Screen scroll>
       <Header title="" onBack={onBack} />
       {guide.art ? (
-        <View style={{ alignSelf: 'stretch', aspectRatio: 16 / 9, borderRadius: 20, overflow: 'hidden', marginBottom: 16 }}>
+        <View style={{ alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: 20, overflow: 'hidden', marginBottom: 16 }}>
           <Image source={guide.art} accessibilityLabel={guide.artLabel} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         </View>
       ) : null}
