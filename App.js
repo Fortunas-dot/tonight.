@@ -470,6 +470,10 @@ export default function App() {
   let screen;
   if (!onboarded && emailLogin) {
     screen = <EmailSignIn onBack={() => setEmailLogin(false)} onSignedIn={() => afterSignIn('email')} />;
+  } else if (!onboarded && film && step === 0) {
+    // The film is the screen itself, not an overlay: on iOS an overlay could end up behind the app (heard, not seen).
+    // It waits for the opening animation to finish.
+    screen = intro ? <View style={{ flex: 1, backgroundColor: C.bg }} /> : <IntroFilm onDone={endFilm} />;
   } else if (!onboarded) {
     const name = FLOW[step];
     const props = {
@@ -735,7 +739,6 @@ export default function App() {
         <StatusBar style="light" />
         <LockGate enabled={!!profile.settings?.faceLock}>{screen}</LockGate>
         {intro ? <Intro onDone={endIntro} /> : null}
-        {ready && !intro && film && !onboarded && !emailLogin && step === 0 ? <IntroFilm onDone={endFilm} /> : null}
         {ringing ? (
           <View style={StyleSheet.absoluteFill}>
             <FakeCall onEnd={() => setRinging(false)} />
