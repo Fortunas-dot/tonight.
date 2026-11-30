@@ -292,6 +292,7 @@ const styles = StyleSheet.create({
   sendBtn: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   sealBtn: { width: 56, height: 56, borderRadius: 28, borderWidth: 1.5, borderColor: 'rgba(255,210,122,0.55)', alignItems: 'center', justifyContent: 'center' },
   sealBtnLabel: { fontFamily: F.bold, fontSize: 9, letterSpacing: 1, lineHeight: 11, marginTop: 1 },
-  tip: { position: 'absolute', bottom: 68, left: -40, width: 230, backgroundColor: '#F6E9CC', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  tipArrow: { position: 'absolute', bottom: -6, left: 62, width: 12, height: 12, backgroundColor: '#F6E9CC', transform: [{ rotate: '45deg' }] },
+  // Sits above the Seal button: bar is 14 bottom padding + 56 button; the button's centre is 112 from the left edge.
+  tip: { position: 'absolute', bottom: 80, left: 16, width: 260, zIndex: 20, elevation: 8, backgroundColor: '#F6E9CC', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  tipArrow: { position: 'absolute', bottom: -6, left: 90, width: 12, height: 12, backgroundColor: '#F6E9CC', transform: [{ rotate: '45deg' }] },
 });

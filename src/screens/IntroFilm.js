@@ -1,15 +1,14 @@
-// The brand film "The Art of It", played once, the first time someone opens the app (after the opening
+// The brand film "The Art of It", the first step of onboarding (after the opening
 // animation). Full film with voice and music; Skip is always visible. Made in ad/ (APP_CUT=1 python
 // ad/scripts/build-v11-lessons.py -> assets/intro-film.mp4). On web, browsers block autoplay with sound, so it
 // starts muted there with a "Tap for sound" button.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
 
 const FILM = require('../../assets/intro-film.mp4');
-export const INTRO_FILM_SEEN = 'tonight.introFilmSeen';
 
 export function IntroFilm({ onDone }) {
   const insets = useSafeAreaInsets();
@@ -20,14 +19,35 @@ export function IntroFilm({ onDone }) {
     p.play();
   });
 
+  // Once closed (Skip or the end), the film must stay silent: on iOS the player can keep playing its sound
+  // after the screen is gone, so stop it ourselves instead of relying on the unmount.
+  const closed = useRef(false);
+  const silence = useCallback(() => {
+    try {
+      player.muted = true;
+      player.pause();
+    } catch {}
+  }, [player]);
+  const finish = useCallback(() => {
+    if (closed.current) return;
+    closed.current = true;
+    silence();
+    onDone();
+  }, [silence, onDone]);
+
   useEffect(() => {
-    const end = player.addListener('playToEnd', onDone);
+    const end = player.addListener('playToEnd', finish);
     // play() in the setup can come before the file is loaded (seen on web): start again once it's ready
     const ready = player.addListener('statusChange', ({ status }) => {
-      if (status === 'readyToPlay' && !player.playing) player.play();
+      if (status === 'readyToPlay' && !player.playing && !closed.current) player.play();
     });
-    return () => { end.remove(); ready.remove(); };
-  }, [player, onDone]);
+    return () => {
+      end.remove();
+      ready.remove();
+      closed.current = true;
+      silence();
+    };
+  }, [player, finish, silence]);
 
   const unmute = () => {
     player.muted = false;
@@ -38,7 +58,7 @@ export function IntroFilm({ onDone }) {
     <View style={s.wrap}>
       <VideoView style={s.video} player={player} contentFit="contain" nativeControls={false} allowsFullscreen={false} />
       <Pressable
-        onPress={onDone}
+        onPress={finish}
         accessibilityRole="button"
         accessibilityLabel="Skip the intro film"
         hitSlop={12}

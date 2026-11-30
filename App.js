@@ -26,7 +26,7 @@ import { UnderReview } from './src/screens/Review';
 import { EmailSignIn, KeepWithEmail } from './src/screens/EmailAuth';
 import { LockGate } from './src/screens/Lock';
 import { Intro } from './src/screens/Intro';
-import { INTRO_FILM_SEEN, IntroFilm } from './src/screens/IntroFilm';
+import { IntroFilm } from './src/screens/IntroFilm';
 import { FakeCall } from './src/screens/FakeCall';
 import { DiscoverPage, ProfilePage } from './src/screens/DiscoverPage';
 import { onNotificationTap, registerForPush } from './src/notifications';
@@ -74,17 +74,10 @@ export default function App() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [intro, setIntro] = useState(true); // opening animation, once per launch
   const endIntro = useCallback(() => setIntro(false), []);
-  // The brand film, once ever: the first time the app is opened, right after the opening animation.
-  const [film, setFilm] = useState(false);
-  useEffect(() => {
-    AsyncStorage.getItem(INTRO_FILM_SEEN)
-      .then((seen) => { if (!seen) setFilm(true); })
-      .catch(() => {});
-  }, []);
-  const endFilm = useCallback(() => {
-    setFilm(false);
-    AsyncStorage.setItem(INTRO_FILM_SEEN, '1').catch(() => {});
-  }, []);
+  // The brand film is the first step of onboarding: it plays (after the opening animation) whenever someone
+  // starts onboarding, including "Restart onboarding". It never plays for someone who is already in.
+  const [film, setFilm] = useState(true);
+  const endFilm = useCallback(() => setFilm(false), []);
   const [ringing, setRinging] = useState(false); // the fake incoming call
 
   // Get a new OTA update in right away (restarts the app once when there is one).
@@ -633,6 +626,7 @@ export default function App() {
               onBack={pop}
               onRestart={() => {
                 setOnboarded(false);
+                setFilm(true);
                 setStep(0);
                 setStack([]);
                 setTab('discover');
@@ -643,6 +637,7 @@ export default function App() {
                 setReview(null);
                 setProfile({});
                 setOnboarded(false);
+                setFilm(true);
                 setStep(0);
                 setStack([]);
                 setTab('discover');
@@ -717,6 +712,7 @@ export default function App() {
             go={(name) => push(name)}
             onRestart={() => {
               setOnboarded(false);
+              setFilm(true);
               setStep(0);
               setStack([]);
               setTab('discover');
@@ -739,7 +735,7 @@ export default function App() {
         <StatusBar style="light" />
         <LockGate enabled={!!profile.settings?.faceLock}>{screen}</LockGate>
         {intro ? <Intro onDone={endIntro} /> : null}
-        {!intro && film ? <IntroFilm onDone={endFilm} /> : null}
+        {ready && !intro && film && !onboarded && !emailLogin && step === 0 ? <IntroFilm onDone={endFilm} /> : null}
         {ringing ? (
           <View style={StyleSheet.absoluteFill}>
             <FakeCall onEnd={() => setRinging(false)} />

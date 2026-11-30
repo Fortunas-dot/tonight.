@@ -55,7 +55,8 @@
           "faceIDPermission": "Unlock Tonight with Face ID."
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-video"
     ],
     "owner": "fortunascreations",
     "extra": {
@@ -64,7 +65,7 @@
       }
     },
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/5526954b-f8bd-4f75-8c32-afefe68fd2d8"

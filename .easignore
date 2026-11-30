@@ -13,3 +13,7 @@ design-src/
 scripts/.demo-sessions.json
 assets/demo-raw/
 dist/
+
+# Ad production files (videos, clips, voice, tools): not part of the app
+ad/
+assets/cartoons-raw/

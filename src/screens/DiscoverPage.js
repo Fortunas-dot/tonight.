@@ -550,16 +550,13 @@ export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, o
             <Icon name="close" size={24} stroke={2.4} />
           </Pressable>
           {onPing ? (
-            <View>
-              {sealTip.show ? <SealTip onClose={sealTip.done} /> : null}
-              <PingButton
-                name={person.name}
-                onPress={() => {
-                  sealTip.done();
-                  ping.open(person);
-                }}
-              />
-            </View>
+            <PingButton
+              name={person.name}
+              onPress={() => {
+                sealTip.done();
+                ping.open(person);
+              }}
+            />
           ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel={`Like ${person.name}`} onPress={() => next(true)} style={{ flex: 1 }}>
             <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.like}>
@@ -571,6 +568,8 @@ export function DiscoverPage({ deck: all, profile, filters, onFilters, onLike, o
           </Pressable>
         </LinearGradient>
       ) : null}
+      {/* Outside the button bar, so it isn't cut off: floats just above the Seal button. */}
+      {person && onPing && sealTip.show ? <SealTip onClose={sealTip.done} /> : null}
 
       <PingSheet
         key={ping.n}
