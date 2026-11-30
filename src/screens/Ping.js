@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   kickerSmall: { fontFamily: SERIF, color: INK_SOFT, fontSize: 10, letterSpacing: 3 },
   body: { fontFamily: SERIF, color: INK, fontSize: 16, lineHeight: 23 },
   input: { marginTop: 4, minHeight: 56, maxHeight: 110, textAlignVertical: 'top', padding: 0, fontSize: 18, lineHeight: 25 },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.6)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: { backgroundColor: '#141116', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, borderWidth: 1, borderColor: C.line },
   closeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.surf2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   sendBtn: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },

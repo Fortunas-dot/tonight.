@@ -76,7 +76,7 @@ export function IntroFilm({ onDone }) {
 }
 
 const s = StyleSheet.create({
-  wrap: { ...StyleSheet.absoluteFillObject, backgroundColor: C.bg, zIndex: 50, overflow: 'hidden' },
+  wrap: { ...StyleSheet.absoluteFill, backgroundColor: C.bg, zIndex: 50, overflow: 'hidden' },
   video: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   pill: {
     position: 'absolute',

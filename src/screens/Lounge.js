@@ -1697,7 +1697,7 @@ export function PostView({ post: initial, onBack }) {
 const styles = StyleSheet.create({
   ideasRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 12, paddingBottom: 12 },
   ideasIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#2E2510', alignItems: 'center', justifyContent: 'center' },
-  moreBadge: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(14,12,16,0.55)', alignItems: 'center', justifyContent: 'center' },
+  moreBadge: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(14,12,16,0.55)', alignItems: 'center', justifyContent: 'center' },
   viewerClose: { position: 'absolute', right: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   viewerDots: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   viewerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.4)' },
