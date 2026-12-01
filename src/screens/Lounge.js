@@ -705,6 +705,28 @@ export function Lounge({ onGuide, onOpenPost, onCompose, onGroup, onIdeas, profi
               </Pressable>
             ) : null}
 
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Events, coming soon"
+              onPress={() => (tap(), Alert.alert('Events are coming soon', 'Parties, mixers and workshops near you. We will let you know when they open.'))}
+              style={[styles.card, styles.ideasRow]}
+            >
+              <View style={[styles.ideasIcon, { backgroundColor: C.pinkBg }]}>
+                <Icon name="glass" size={20} color={C.pinkL} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T style={{ fontFamily: F.semi, fontSize: 14 }}>Events</T>
+                <T v="small" c={C.muted}>
+                  Parties, mixers and workshops near you
+                </T>
+              </View>
+              <View style={{ height: 24, paddingHorizontal: 10, borderRadius: 12, backgroundColor: C.pinkBg, justifyContent: 'center' }}>
+                <T c={C.pinkL} style={{ fontFamily: F.bold, fontSize: 11, letterSpacing: 0.6 }}>
+                  SOON
+                </T>
+              </View>
+            </Pressable>
+
             {posts === null ? (
               <T v="meta" c={C.muted} style={{ textAlign: 'center', marginTop: 30 }}>
                 Loading the Lounge…
