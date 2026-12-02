@@ -12,10 +12,19 @@ export const VOWS = [
 
 // What people are after, in two parts: when, and what kind. Stored together in profiles.intents.
 export const WHEN_INTENTS = ['Tonight', 'This week', 'Whenever'];
-export const KIND_INTENTS = ['One night', 'Regular FWB', 'Threesomes', 'Group & orgies', 'Kink & play', 'Open to more'];
+export const KIND_INTENTS = ['One night', 'Something regular', 'Open to a third', 'Exploring together', 'Open to more'];
+// Names changed in Dec 2026 (App Store review). Old saved answers are renamed when a profile is saved or loaded.
+export const RENAMED = {
+  'Regular FWB': 'Something regular',
+  Threesomes: 'Open to a third',
+  'Group & orgies': 'Open to more',
+  'Kink & play': 'Exploring together',
+  'Couples & threesomes': 'Couples welcome',
+  'Kink-friendly': 'Open-minded',
+};
 export const INTENTS = [...WHEN_INTENTS, ...KIND_INTENTS];
 
-export const BOUNDARIES = ['Meet for a drink first', 'Host at my place', 'Go to theirs', 'Stay the night', 'Couples & threesomes', 'Kink-friendly', 'Protection, always'];
+export const BOUNDARIES = ['Meet for a drink first', 'Host at my place', 'Go to theirs', 'Stay the night', 'Couples welcome', 'Open-minded', 'Protection, always'];
 
 export const MAX_TURN_ONS = 8;
 
@@ -45,12 +54,13 @@ export const TURN_ONS = TURN_ON_GROUPS.flatMap((g) => g.items);
 export const POSTS = [
   { id: 'p1', by: 'velvet_fox', topic: 'Confidence', title: 'How do you bring up boundaries without killing the mood?', likes: 212, replies: 48, expert: true },
   { id: 'p2', by: 'nightowl_k', topic: 'First times', title: 'First hookup in years after a long relationship. Nervous-excited. Tips?', likes: 156, replies: 61 },
-  { id: 'p3', by: 'm_and_j', topic: 'Date night', title: 'New outfit for Friday: red or black?', likes: 98, replies: 23, spicy: true },
+  { id: 'p3', by: 'm_and_j', topic: 'Date night', title: 'New outfit for Friday: red or black?', likes: 98, replies: 23 },
 ];
 
 // Guides read like short blog articles: a lead, then blocks ({ h } heading, { p } paragraph, { say } lines to try,
 // { tip } highlighted tip, { list } bullets, { quote } pull quote). `body` is the "In short" summary at the end.
-export const GUIDES = [
+// Every guide we have written. Only the ones not in HIDDEN_GUIDE_CATS / HIDDEN_GUIDE_IDS show in the app (Dec 2026, App Store review).
+const ALL_GUIDES = [
   {
     id: 'g1',
     cat: 'Talking & consent',
@@ -674,7 +684,7 @@ export const GUIDES = [
   },
   {
     id: 'g22',
-    cat: 'Casual & FWB',
+    cat: 'Casual dating',
     title: 'Friends with benefits that stay fun',
     mins: 5,
     lead: 'A regular, no-strings arrangement can be the best of both worlds: someone you trust and know, without the weight of a relationship. It works best when you both agree on what it is, and keep checking that it still is.',
@@ -701,7 +711,7 @@ export const GUIDES = [
   },
   {
     id: 'g23',
-    cat: 'Casual & FWB',
+    cat: 'Casual dating',
     title: 'Catching feelings in something casual',
     mins: 4,
     lead: 'You agreed to keep it light, and now you think about them more than you planned. It happens all the time, and it isn’t a failure. The only real mistake is pretending it isn’t happening.',
@@ -1037,7 +1047,7 @@ export const GUIDES = [
   },
   {
     id: 'g36',
-    cat: 'Casual & FWB',
+    cat: 'Casual dating',
     title: 'Ending things without ghosting',
     mins: 3,
     lead: 'Not every match turns into a meet, and not every meet turns into a second one. That’s normal. Ending things with a short, kind message takes less courage than you think and leaves everyone feeling better.',
@@ -1160,6 +1170,10 @@ export const GUIDES = [
   },
 ];
 
+const HIDDEN_GUIDE_CATS = ['Kink basics', 'Positions', 'Pleasure', 'Groups & couples'];
+const HIDDEN_GUIDE_IDS = ['g26']; // Sexting and photos
+export const GUIDES = ALL_GUIDES.filter((g) => !HIDDEN_GUIDE_CATS.includes(g.cat) && !HIDDEN_GUIDE_IDS.includes(g.id));
+
 export const IDEAS = [
   {
     id: 'i1',
@@ -1188,7 +1202,6 @@ export const IDEAS = [
 export const DETAILS = [
   { key: 'orientation', label: 'Orientation', icon: 'orient', options: ['Straight', 'Gay', 'Lesbian', 'Bisexual', 'Pansexual', 'Queer', 'Curious'] },
   { key: 'relationship', label: 'Relationship', icon: 'link', options: ['Single', 'Open relationship', 'Partnered, ethically', 'Couple', 'It’s complicated'] },
-  { key: 'kinks', label: 'Kinks', icon: 'flame', options: KINKS, multi: true, none: KINKS_NONE },
   { key: 'pronouns', label: 'Pronouns', icon: 'user', options: ['she/her', 'he/him', 'they/them', 'she/they', 'he/they'] },
   // Height: typed exactly, in cm or feet and inches (ProfileFields' HeightInput), not picked from ranges.
   { key: 'height', label: 'Height', icon: 'ruler', input: 'height', options: [] },

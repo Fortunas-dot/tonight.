@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, GRAD } from '../theme';
 import { Icon, Verified } from '../icons';
 import { GUIDES, POSTS } from '../data';
-import { Card, GradientButton, LiquidBg, Rise, Screen, Segmented, T, Toggle, success, tap } from '../ui';
+import { Card, GradientButton, LiquidBg, Rise, Screen, Segmented, T, success, tap } from '../ui';
 import { GROUP_COVERS } from '../art';
 import { MaskEditor } from './MaskEditor';
 import { Grabber, useSwipeDown } from '../sheet';
@@ -17,7 +17,7 @@ export const TOPICS = [
   { id: 'For you', icon: 'spark' },
   { id: 'Confidence', icon: 'flame' },
   { id: 'First times', icon: 'heart' },
-  { id: 'Kink 101', icon: 'mask' },
+  { id: 'Exploring', icon: 'mask' },
   { id: 'Health', icon: 'shieldCheck' },
   { id: 'Date night', icon: 'eye' },
 ];
@@ -97,29 +97,6 @@ function PostHead({ post, onMore }) {
         <Icon name="dots" size={20} color={C.muted} />
       </Pressable>
     </View>
-  );
-}
-
-function SpicyPhoto({ uri, style, revealed, onReveal }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={revealed ? 'Photo' : 'Spicy photo, tap to view'}
-      onPress={onReveal}
-      style={[{ borderRadius: 14, overflow: 'hidden', backgroundColor: C.surf2 }, style]}
-    >
-      <Image source={{ uri }} style={StyleSheet.absoluteFill} blurRadius={revealed ? 0 : 50} />
-      {revealed ? null : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(20,14,22,0.35)', alignItems: 'center', justifyContent: 'center', gap: 6 }]}>
-          <Icon name="eye" size={20} />
-          <View style={{ height: 22, paddingHorizontal: 8, borderRadius: 11, backgroundColor: C.pink, justifyContent: 'center' }}>
-            <T c="#FFFFFF" style={{ fontFamily: F.bold, fontSize: 10 }}>
-              SPICY · TAP TO VIEW
-            </T>
-          </View>
-        </View>
-      )}
-    </Pressable>
   );
 }
 
@@ -230,7 +207,6 @@ function HeartBurst({ at }) {
 }
 
 function Photos({ post, onLike }) {
-  const [revealed, setRevealed] = useState(false);
   const [viewer, setViewer] = useState(null);
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
@@ -256,27 +232,23 @@ function Photos({ post, onLike }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
       {post.photos.slice(0, 2).map((u, i) =>
-        post.spicy && !revealed ? (
-          <SpicyPhoto key={u} uri={u} revealed={false} onReveal={() => setRevealed(true)} style={{ flex: 1, height: two ? 168 : 260 }} />
-        ) : (
-          <Pressable
-            key={u}
-            accessibilityRole="imagebutton"
-            accessibilityLabel="Photo, double-tap to like"
-            onPress={() => onPhoto(i)}
-            style={{ flex: 1, height: two ? 168 : 260, borderRadius: 14, overflow: 'hidden', backgroundColor: C.surf2 }}
-          >
-            <Image source={{ uri: u }} style={StyleSheet.absoluteFill} />
-            {i === 1 && more > 0 ? (
-              <View style={styles.moreBadge}>
-                <T style={{ fontFamily: F.display, fontSize: 22 }} c="#FFFFFF">
-                  +{more}
-                </T>
-              </View>
-            ) : null}
-            {burst ? <HeartBurst at={burst} /> : null}
-          </Pressable>
-        ),
+        <Pressable
+          key={u}
+          accessibilityRole="imagebutton"
+          accessibilityLabel="Photo, double-tap to like"
+          onPress={() => onPhoto(i)}
+          style={{ flex: 1, height: two ? 168 : 260, borderRadius: 14, overflow: 'hidden', backgroundColor: C.surf2 }}
+        >
+          <Image source={{ uri: u }} style={StyleSheet.absoluteFill} />
+          {i === 1 && more > 0 ? (
+            <View style={styles.moreBadge}>
+              <T style={{ fontFamily: F.display, fontSize: 22 }} c="#FFFFFF">
+                +{more}
+              </T>
+            </View>
+          ) : null}
+          {burst ? <HeartBurst at={burst} /> : null}
+        </Pressable>
       )}
       {viewer !== null ? <PhotoViewer photos={post.photos} start={viewer} onClose={() => setViewer(null)} /> : null}
     </View>
@@ -312,7 +284,7 @@ function Actions({ post, onLike, onComments, onSave }) {
   );
 }
 
-const REPORT_REASONS = ['Harassment or hate', 'Selling or asking for money', 'Explicit without the spicy tag', 'Someone may be under 18', 'Fake or spam'];
+const REPORT_REASONS = ['Harassment or hate', 'Selling or asking for money', 'Explicit or sexual content', 'Someone may be under 18', 'Fake or spam'];
 
 function reportMenu(post) {
   Alert.alert('Report this post', 'What’s wrong with it? Our team reviews every report within 24 hours. The poster won’t know it was you.', [
@@ -381,7 +353,6 @@ const samplePosts = () =>
     title: p.title,
     body: '',
     photos: [],
-    spicy: false,
     createdAt: new Date(Date.now() - (i + 1) * 3 * 3600 * 1000).toISOString(),
     likes: p.likes,
     comments: p.replies,
@@ -1155,7 +1126,7 @@ const CAT_STYLE = {
   Confidence: { icon: 'spark', colors: ['#FFB23D', '#F0287A'] },
   Hosting: { icon: 'home', colors: ['#7B3CFF', '#3B7BFF'] },
   Positions: { icon: 'couple', colors: ['#F0287A', '#7B3CFF'] },
-  'Casual & FWB': { icon: 'link', colors: ['#7B3CFF', '#F0287A'] },
+  'Casual dating': { icon: 'link', colors: ['#7B3CFF', '#F0287A'] },
   'Groups & couples': { icon: 'group', colors: ['#FF8A3D', '#7B3CFF'] },
   Pleasure: { icon: 'star', colors: ['#F0287A', '#FFB23D'] },
 };
@@ -1309,7 +1280,6 @@ export function Compose({ onClose, onPosted, group }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [photos, setPhotos] = useState([]);
-  const [spicy, setSpicy] = useState(false);
   const [poll, setPoll] = useState(null); // null, or a list of option texts
   const [masking, setMasking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -1329,7 +1299,7 @@ export function Compose({ onClose, onPosted, group }) {
   const post = async () => {
     if (!canPost) return;
     setBusy(true);
-    const id = await api.createPost({ topic, title: title.trim(), body: body.trim(), photos, spicy, poll: poll ? poll.map((o) => o.trim()).filter(Boolean) : null, groupId: group?.id });
+    const id = await api.createPost({ topic, title: title.trim(), body: body.trim(), photos, poll: poll ? poll.map((o) => o.trim()).filter(Boolean) : null, groupId: group?.id });
     setBusy(false);
     if (!id) {
       Alert.alert('Could not post', 'Check your connection and try again.');
@@ -1430,7 +1400,7 @@ export function Compose({ onClose, onPosted, group }) {
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           {photos.map((u, i) => (
             <View key={u} style={styles.thumb}>
-              <Image source={{ uri: u }} style={StyleSheet.absoluteFill} blurRadius={spicy ? 25 : 0} />
+              <Image source={{ uri: u }} style={StyleSheet.absoluteFill} />
               <Pressable accessibilityRole="button" accessibilityLabel={`Remove photo ${i + 1}`} onPress={() => setPhotos(photos.filter((x) => x !== u))} hitSlop={6} style={styles.thumbX}>
                 <Icon name="close" size={11} color={C.ink} stroke={3} />
               </Pressable>
@@ -1474,15 +1444,6 @@ export function Compose({ onClose, onPosted, group }) {
           </View>
         ) : null}
         <View style={styles.optCard}>
-          <View style={[styles.optRow, { borderBottomWidth: 1, borderBottomColor: C.line }]}>
-            <View style={{ flex: 1 }}>
-              <T style={{ fontFamily: F.medium }}>Spicy photo</T>
-              <T v="small" c={C.muted}>
-                Arrives blurred until someone taps it
-              </T>
-            </View>
-            <Toggle value={spicy} onChange={setSpicy} label="Spicy photo" />
-          </View>
           <View style={styles.optRow}>
             <View style={{ flex: 1 }}>
               <T style={{ fontFamily: F.medium }}>Hide faces in my photos</T>

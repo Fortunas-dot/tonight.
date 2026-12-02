@@ -92,7 +92,7 @@ const POSTS = [
     likes: ['lotte', 'daan'],
   },
   {
-    group: 'kink-101', by: 'lotte', topic: 'Kink 101',
+    group: 'kink-101', by: 'lotte', topic: 'Exploring',
     title: 'Safe words: traffic lights or something else?',
     body: 'Green / yellow / red has worked for me so far, but curious what others use, especially for non-verbal moments.',
     replies: [['maya', 'Traffic lights plus a hand signal: two taps means stop. Agree on it before anything starts.'], ['sofie', 'Thanks for asking this, I didn’t know about the non-verbal one.']],

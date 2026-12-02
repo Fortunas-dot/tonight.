@@ -919,17 +919,6 @@ export function Photos({ profile, setProfile, next, back }) {
           next();
         }}
       />
-      <Pressable
-        onPress={() => {
-          save();
-          next();
-        }}
-        style={{ alignItems: 'center', paddingVertical: 14 }}
-      >
-        <T v="label" c={C.muted}>
-          Skip for this test build
-        </T>
-      </Pressable>
     </Screen>
   );
 }
@@ -1099,8 +1088,7 @@ export function Verify({ profile, setProfile, next, back }) {
 }
 
 export function Discretion({ profile, setProfile, next, back }) {
-  const [s, setS] = useState(profile.discretion || { quiet: true, faceId: true, contacts: false, flip: true });
-  const set = (k) => (v) => setS({ ...s, [k]: v });
+  const s = profile.discretion || { quiet: true };
   return (
     <Screen scroll>
       <Header onBack={back} step={6} total={STEPS} />
@@ -1122,10 +1110,8 @@ export function Discretion({ profile, setProfile, next, back }) {
         </View>
       </LinearGradient>
       <View style={{ marginTop: 14 }}>
-        <Row title="Quiet notifications" sub="“You have a new update”, no names or previews" right={<Toggle value={s.quiet} onChange={set('quiet')} label="Quiet notifications" />} />
-        <Row title="Face ID to open" sub="Locks again after 1 minute away" right={<Toggle value={s.faceId} onChange={set('faceId')} label="Face ID to open" />} />
-        <Row title="Hide me from my contacts" sub="Numbers are hashed on your phone" right={<Toggle value={s.contacts} onChange={set('contacts')} label="Hide me from my contacts" />} />
-        <Row last title="Flip-to-hide" sub="Turn your phone face-down for a blank screen" right={<Toggle value={s.flip} onChange={set('flip')} label="Flip-to-hide" />} />
+        <Row title="Discreet notifications" sub="No names or photos on your lock screen. Always on." />
+        <Row last title="Face ID lock" sub="Turn it on any time in Settings › Privacy & discretion" />
       </View>
       <View style={{ height: 24 }} />
       <Next

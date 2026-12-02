@@ -2,9 +2,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File } from 'expo-file-system';
 import { supabase } from './lib/supabase';
-import { KINKS_NONE } from './data';
+import { KINKS_NONE, RENAMED } from './data';
 
 // Turn-ons that moved to Kinks in Nov 2026 (see saveProfileNow).
+// Intents and boundaries renamed in Dec 2026 (data.js RENAMED); duplicates collapse.
+const renameAll = (list) => [...new Set(list.map((v) => RENAMED[v] || v))];
+const renameKeys = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [RENAMED[k] || k, v]));
 const LEGACY_KINKS = ['Role play', 'Hair pulling', 'Blindfolds', 'Light bondage', 'Toys'];
 
 const BUCKET = 'photos';
@@ -314,8 +317,8 @@ async function saveProfileNow(profile, onboarded) {
     age: profile.age ?? null,
     gender: profile.gender ?? null,
     show: profile.show ?? [],
-    intents: profile.intents ?? [],
-    boundaries: profile.boundaries ?? {},
+    intents: renameAll(profile.intents ?? []),
+    boundaries: renameKeys(profile.boundaries ?? {}),
     turn_ons: profile.turnOns ?? [],
     bio: profile.bio || null,
     country: profile.country || null,
@@ -387,8 +390,8 @@ export async function loadMyProfile() {
       age: data.age,
       gender: data.gender,
       show: data.show,
-      intents: data.intents,
-      boundaries: data.boundaries,
+      intents: renameAll(data.intents || []),
+      boundaries: renameKeys(data.boundaries || {}),
       turnOns: data.turn_ons,
       bio: data.bio,
       country: data.country,
@@ -756,7 +759,6 @@ const toPost = (r, urls = {}) => ({
   title: r.title,
   body: r.body,
   photos: (r.photos || []).map((p) => urls[p]).filter(Boolean),
-  spicy: r.spicy,
   createdAt: r.created_at,
   likes: r.like_count,
   comments: r.comment_count,
@@ -813,7 +815,7 @@ export async function likePost(id, on) {
 }
 
 /** Creates a post; photos are local uris (already masked if the member chose that). */
-export async function createPost({ topic, title, body, photos = [], spicy, poll, groupId }) {
+export async function createPost({ topic, title, body, photos = [], poll, groupId }) {
   if (!uid) return null;
   const paths = [];
   // A photo that doesn't upload stops the post (instead of quietly posting without it, or hanging on "Posting…").
@@ -833,7 +835,7 @@ export async function createPost({ topic, title, body, photos = [], spicy, poll,
   }
   const { data, error } = await supabase
     .from('posts')
-    .insert({ author: uid, topic, title: title || null, body: body || '', photos: paths, spicy: !!spicy, poll_options: poll && poll.length >= 2 ? poll : null, group_id: groupId || null })
+    .insert({ author: uid, topic, title: title || null, body: body || '', photos: paths, spicy: false, poll_options: poll && poll.length >= 2 ? poll : null, group_id: groupId || null })
     .select('id')
     .single();
   if (error) {

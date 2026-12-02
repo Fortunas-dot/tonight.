@@ -16,8 +16,8 @@ const B_ICONS = {
   'Host at my place': 'lock',
   'Go to theirs': 'send',
   'Stay the night': 'clock',
-  'Couples & threesomes': 'heart',
-  'Kink-friendly': 'flame',
+  'Couples welcome': 'heart',
+  'Open-minded': 'spark',
   'Protection, always': 'shieldCheck',
 };
 
@@ -42,10 +42,9 @@ function Answer({ a, on, onPress, label }) {
 // "What are you after?": what each kind means, shown under it on its tile.
 const INTENT_INFO = {
   'One night': { icon: 'flame', sub: 'Fun, no strings' },
-  'Regular FWB': { icon: 'heart', sub: 'Someone to see again' },
-  Threesomes: { icon: 'couple', sub: 'Make it three' },
-  'Group & orgies': { icon: 'group', sub: 'The more the merrier' },
-  'Kink & play': { icon: 'link', sub: 'Explore together' },
+  'Something regular': { icon: 'heart', sub: 'Someone to see again' },
+  'Open to a third': { icon: 'couple', sub: 'For couples and singles' },
+  'Exploring together': { icon: 'link', sub: 'Try new things, at your pace' },
   'Open to more': { icon: 'spark', sub: 'See where it goes' },
 };
 

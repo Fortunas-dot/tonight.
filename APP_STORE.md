@@ -1,5 +1,12 @@
 # App Store Connect — Tonight: The Secret Society
 
+## Rejection 2 Dec 2026 (build 1.0 (13)) — what changed
+- **1.1 Objectionable Content (keywords):** keywords replaced (see Product page). Description line about "sex educators" reworded. Extended review is now on: keep every resubmission clean.
+- **2.3.6 Accurate Metadata:** App Information › Age Rating › In-App Controls › Age Assurance and Parental Controls set to **None** (the app has neither). Rating stays 18+.
+- **Description rewritten** so it only promises what exists: panic button, plan sharing / check-in timer, icon disguise, hide-from-contacts and mutual private-photo unlock were removed (none were built). "Real people only, no fake profiles" became "Verified members" because of the demo profiles.
+- **Review notes rewritten:** the old notes said the example profiles were "clearly labelled" and "cannot be messaged for real". Not true: they are five demo accounts with AI photos that like you back, and the app does not label them. The notes now say so.
+- **Build 14 code changes:** spicy photos removed from the Lounge; screenshot blocking on; test buttons and "test build" text removed; onboarding switches that did nothing (contacts, flip-to-hide, quiet notifications, Face ID) replaced by honest info rows; intro film off (`SHOW_INTRO_FILM` in App.js); intents/boundaries renamed (Regular FWB → Something regular, Threesomes → Open to a third, Group & orgies → Open to more, Kink & play → Exploring together, Couples & threesomes → Couples welcome, Kink-friendly → Open-minded; database rows renamed too); Kinks profile field hidden; guides in Kink basics, Positions, Pleasure, Groups & couples and the sexting guide hidden (`HIDDEN_GUIDE_CATS` in data.js); Lounge topic and group Kink 101 → Exploring / Exploring Together.
+
 ## Status (23 Nov 2026)
 Done in App Store Connect (app ID 6838305613, bundle ID com.fortunas.tonight, SKU tonight-ios-001):
 - App record created: **Tonight: The Secret Society**, English (U.S.), full user access
@@ -65,7 +72,7 @@ DISCRETION BY DEFAULT
 Disguise the app icon, get quiet notifications, lock with Face ID, and hide from your contacts. Your location is rounded, never exact. Screenshots of profiles and chats come out blank.
 
 THE LOUNGE & GUIDES
-Join a respectful community under an alias, ask questions anonymously, and learn from guides reviewed by sex educators.
+Join a respectful community under an alias, ask questions anonymously, and learn from guides on dating, communication and consent.
 
 BUILT WITH OUR MEMBERS
 Vote on ideas and suggest your own — we build what you ask for.
@@ -79,7 +86,8 @@ Subscription details: payment is charged to your Apple ID at confirmation of pur
 Terms: ⚠ [TERMS URL] · Privacy: ⚠ [PRIVACY URL]
 
 **Keywords (max 100, comma-separated, no spaces):**
-casual,singles,meet,local,flirt,fwb,couples,verified,consent,adult,chat,date,nearby,open,tonight
+dating,singles,date,match,verified,safe,nearby,local,chat,romance,relationship,social,vow,members
+(97 characters, live in App Store Connect since 2 Dec 2026 after the 1.1 rejection. The old live list had hookup, casual, flirt, fwb, couples, adult. Never put those back. Live description also says "nothing sent uninvited" instead of "nothing explicit uninvited".)
 
 **What's New (first version):** First release.
 

@@ -1430,12 +1430,8 @@ export function Me({ profile, go, onRestart }) {
           last
         />
       </Card>
-      <GhostButton title="Restart onboarding (test build)" onPress={onRestart} border={false} color={C.muted} style={{ marginTop: 18 }} />
-      <T v="small" c={C.faint} style={{ textAlign: 'center', marginTop: 4 }}>
+      <T v="small" c={C.faint} style={{ textAlign: 'center', marginTop: 18 }}>
         {versionLabel()}
-      </T>
-      <T v="small" c={C.faint} style={{ textAlign: 'center' }}>
-        Tonight 1.0 · test build with sample members
       </T>
     </Screen>
   );

@@ -32,8 +32,10 @@ import { DiscoverPage, ProfilePage } from './src/screens/DiscoverPage';
 import { onNotificationTap, registerForPush } from './src/notifications';
 import { appleToken, lastAppleCode } from './src/appleAuth';
 
-// Off during testing so screenshots can be shared. Turn back on before the App Store release.
-const BLOCK_SCREENSHOTS = false;
+// Profiles, photos and chats come out blank in screenshots (promised in the store listing).
+const BLOCK_SCREENSHOTS = true;
+// The brand film at the start of onboarding. Off for now (Dec 2026); set to true to bring it back.
+const SHOW_INTRO_FILM = false;
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -76,7 +78,7 @@ export default function App() {
   const endIntro = useCallback(() => setIntro(false), []);
   // The brand film is the first step of onboarding: it plays (after the opening animation) whenever someone
   // starts onboarding, including "Restart onboarding". It never plays for someone who is already in.
-  const [film, setFilm] = useState(true);
+  const [film, setFilm] = useState(SHOW_INTRO_FILM);
   const endFilm = useCallback(() => setFilm(false), []);
   const [ringing, setRinging] = useState(false); // the fake incoming call
 
@@ -630,7 +632,7 @@ export default function App() {
               onBack={pop}
               onRestart={() => {
                 setOnboarded(false);
-                setFilm(true);
+                setFilm(SHOW_INTRO_FILM);
                 setStep(0);
                 setStack([]);
                 setTab('discover');
@@ -641,7 +643,7 @@ export default function App() {
                 setReview(null);
                 setProfile({});
                 setOnboarded(false);
-                setFilm(true);
+                setFilm(SHOW_INTRO_FILM);
                 setStep(0);
                 setStack([]);
                 setTab('discover');
@@ -716,7 +718,7 @@ export default function App() {
             go={(name) => push(name)}
             onRestart={() => {
               setOnboarded(false);
-              setFilm(true);
+              setFilm(SHOW_INTRO_FILM);
               setStep(0);
               setStack([]);
               setTab('discover');
