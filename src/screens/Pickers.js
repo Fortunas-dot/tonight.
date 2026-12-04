@@ -18,7 +18,6 @@ const B_ICONS = {
   'Stay the night': 'clock',
   'Couples welcome': 'heart',
   'Open-minded': 'spark',
-  'Protection, always': 'shieldCheck',
 };
 
 // One part of the Yes / Maybe / No switch; the chosen part fills in its colour.

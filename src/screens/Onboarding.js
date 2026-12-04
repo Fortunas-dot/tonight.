@@ -925,7 +925,7 @@ export function Photos({ profile, setProfile, next, back }) {
 
 export function Boundaries({ profile, setProfile, next, back }) {
   const [intents, setIntents] = useState(profile.intents || ['Tonight']);
-  const [answers, setAnswers] = useState(profile.boundaries || { 'Meet for a drink first': 'Yes', 'Protection, always': 'Yes' });
+  const [answers, setAnswers] = useState(profile.boundaries || { 'Meet for a drink first': 'Yes' });
   const [turnOns, setTurnOns] = useState(profile.turnOns || []);
   const [talk, setTalk] = useState(profile.talk || []);
   return (

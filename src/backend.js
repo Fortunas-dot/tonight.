@@ -7,7 +7,9 @@ import { KINKS_NONE, RENAMED } from './data';
 // Turn-ons that moved to Kinks in Nov 2026 (see saveProfileNow).
 // Intents and boundaries renamed in Dec 2026 (data.js RENAMED); duplicates collapse.
 const renameAll = (list) => [...new Set(list.map((v) => RENAMED[v] || v))];
-const renameKeys = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [RENAMED[k] || k, v]));
+// Boundaries no longer asked (Dec 2026): old answers are dropped, not shown or matched on.
+const RETIRED = new Set(['Protection, always']);
+const renameKeys = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !RETIRED.has(k)).map(([k, v]) => [RENAMED[k] || k, v]));
 const LEGACY_KINKS = ['Role play', 'Hair pulling', 'Blindfolds', 'Light bondage', 'Toys'];
 
 const BUCKET = 'photos';
@@ -448,7 +450,7 @@ const time = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-dig
 
 function toPerson(row, me, url, allUrls = []) {
   const mine = me?.boundaries || {};
-  const theirs = row.boundaries || {};
+  const theirs = renameKeys(row.boundaries || {});
   const both = Object.keys(theirs).filter((k) => theirs[k] === 'Yes' && mine[k] === 'Yes');
   const maybe = Object.keys(theirs).find((k) => theirs[k] === 'Maybe');
   return {

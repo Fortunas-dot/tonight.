@@ -24,7 +24,7 @@ export const RENAMED = {
 };
 export const INTENTS = [...WHEN_INTENTS, ...KIND_INTENTS];
 
-export const BOUNDARIES = ['Meet for a drink first', 'Host at my place', 'Go to theirs', 'Stay the night', 'Couples welcome', 'Open-minded', 'Protection, always'];
+export const BOUNDARIES = ['Meet for a drink first', 'Host at my place', 'Go to theirs', 'Stay the night', 'Couples welcome', 'Open-minded'];
 
 export const MAX_TURN_ONS = 8;
 
